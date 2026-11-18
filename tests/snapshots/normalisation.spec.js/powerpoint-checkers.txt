@@ -1,11 +1,11 @@
 ## canonical forms
-  boundary-shape: 362
-  boundary-wrapper: 362
+  boundary-shape: 361
+  boundary-wrapper: 361
   connector-head: 14
   connector-shaft: 40
   connector-wrapper: 40
   is-multiline: 5
-  shape-interior: 358
+  shape-interior: 357
   text-wrapper: 55
 
 ## elements by tag
@@ -13,7 +13,7 @@
   clipPath: 1
   defs: 1
   ellipse: 12
-  g: 816
+  g: 814
   path: 26
   polygon: 78
   rect: 255
@@ -32,12 +32,10 @@
   <script href="./board-game-notation.js">
   <defs>
     <clipPath id="clip0">
+      <rect height="2268" width="2646" x="0" y="0">
   <g class="boundary-wrapper">
     <rect class="boundary-shape" fill="#FFFFFF" height="2268.05" id=auto width="2646" x="0" y="0">
     <g class="shape-interior">
-      <g class="boundary-wrapper">
-        <rect class="boundary-shape" height="2268" id=auto width="2646" x="0" y="0">
-        <g class="shape-interior">
       <g class="text-wrapper" data-string="BOARD (:BoardLegend)" id=auto>
         <text font-family="Calibri,Calibri_MSFontService,sans-serif" font-size="20" font-weight="700" x="104.31" y="533"> "BOARD (:BoardLegend)"
       <g class="boundary-wrapper">

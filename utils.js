@@ -159,7 +159,12 @@ restrictScope = function(element) {
   currentScope = element;
   return oldScope;
 }
-all = selector => Array.from(currentScope.querySelectorAll(selector));
+// Every element matching `selector` in the current scope, except what sits in
+// <defs> (clip paths, patterns, ...): those are resources that other elements
+// refer to, never drawn themselves, so they are never shapes, connectors or text
+// of the diagram (CLEANUP.md fire 22). For <defs> itself, use querySelector.
+all = selector => Array.from(currentScope.querySelectorAll(selector))
+  .filter(e => !e.closest('defs'));
 some = selector => {
   const tmp = all(selector);
   if (tmp.length === 0) return null;

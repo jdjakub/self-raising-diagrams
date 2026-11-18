@@ -2075,11 +2075,11 @@ vtables.AffinityVocab = {
 vtables.PowerpointVocab = {
   ['init']: () => {
     // Pre-process PPT into a sane structure
-    // First, kill the clip <g> and <defs> with clipPath
-    const defs = some('defs');
+    // First, unwrap the clipping <g>. <defs> stays (cars.svg keeps its background
+    // pattern there); all() never looks inside it, so its clip <rect> is not a box.
+    const defs = currentScope.querySelector('defs');
     const rootG = defs.nextSibling;
-    if (rootG.tagName === 'g') rootG.replaceWith(...rootG.childNodes); 
-    //defs.remove();
+    if (rootG.tagName === 'g') rootG.replaceWith(...rootG.childNodes);
     // For some reason, <text>s use transform attr instead of x/y. Must bake
     let texts = all('text');
     texts.forEach(t => {

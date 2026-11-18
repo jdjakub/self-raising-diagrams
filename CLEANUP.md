@@ -224,12 +224,13 @@ One quick call per file:
 - **Prediction**: MathchaVocab's `init` misses this encoding of a closed polygon; teach it, and `#p1` names the pentagon.
 - **Confidence**: medium (cause not yet traced).
 
-### 22. PowerPoint clip rectangles become black boxes (checkers background turns black)
+### 22. PowerPoint clip rectangles become black boxes (checkers background turns black) (**done**)
 - **What** **[confirmed]**: after `init()`, the checkers diagrams (raw and `-normalized`) show a black page, readable only where shapes are drawn. PowerPoint exports a clip rectangle inside `<defs><clipPath>`, which is never drawn. `PowerpointVocab init` wraps every `rect` as a boundary shape without skipping `<defs>`, `seedElements` then picks it up, and containment moves it out of the clip path into the page, just inside the white page rect (`#r2`). That stray box is `#r1`; it has no fill, so SVG's default black covers the page.
 - **History**: `init` used to delete `<defs>`; commit `6c19db2` ("Turkish Checkers, try cars") commented that out, almost certainly because `cars.svg` keeps its background picture (a `<pattern>`) in `<defs>`. Raw checkers has been black after `init()` since then. The committed `-normalized` files predated it until fire 2 step 5 regenerated them, which copied the bug in.
 - **Prediction**: anything inside `<defs>` is a resource, never a drawn shape: the vocabularies' `init` and `seedElements` skip it, `<defs>` stays (cars needs it), and the checkers `-normalized` files are regenerated. Filling `#r1` white would only hide a box that shouldn't exist. Only the PowerPoint files have such resources today.
 - **Confidence**: high.
 - **Decision**: *agent*, once approved.
+- **Done**: the bug was in `all()` (utils.js), which now leaves out everything inside `<defs>`; nearly every use already meant drawn elements. So every vocabulary's `init` and `seedElements` skip resources, the clip rect stays in its clip path, and `<defs>` stays (cars keeps its background; PowerpointVocab reaches it with `querySelector`). Both checkers `-normalized` files are regenerated.
 
 ---
 
@@ -255,7 +256,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 
 **Phase 2: your decisions, hottest first.** Fires 1–5, then 6–8, one per sitting. For each, I'd draft two or three concrete options with consequences, so you only have to choose. Each choice is recorded under "Decisions" in PRINCIPLES.md.
 
-**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15, 16, 14 (after its plan), 13 (after fire 9's triage), 17, 22.
+**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15, 16, 14 (after its plan), 13 (after fire 9's triage), 17, 22 (done).
 
 **Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4), arrows (6). Each port adds harness tests for the Mathcha demos it revives.
 
