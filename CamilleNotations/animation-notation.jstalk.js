@@ -12,7 +12,7 @@ vtables.AnimationNotation = {
     names = Object.fromEntries(names);
     seqs = seqs.map(({name, inner}) => [
       inner.edges.map(e => [
-        e.name !== undefined? e.name : 'init', ...⟦inner connectionsOf: e⟧
+        e.name !== null ? e.name : 'init', ...⟦inner connectionsOf: e⟧
       ]).map(([event,from,to]) => [from,event,to]),
       inner.nodes, name
     ]);

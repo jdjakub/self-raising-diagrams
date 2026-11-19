@@ -68,6 +68,12 @@ Resolutions of conflicts between competing implementations. Newest last.
    - **Caches.** A cache is anything recomputable from the canonical form alone. Caches live in JS, never in the DOM.
    - **Auto ids** are handles. They are consistent within a document and determined by it, so they may serve as names (e.g. BoardGameNotation's state names). Tests compare them up to renaming, never literally.
    - **Runtime state** of self-raising apps (the animation's position, its animated styles) lives only in JS for now, so a reload starts from the drawn initial state. Saving a running diagram is a future use case (CLEANUP.md fire 23); until then this is a known gap in hard requirement 2.
+7. **A label names the nearest thing that its notation says needs a name.**
+   - **Closest first.** Within a region, labels and the things a naming rule matches are paired tightest pair first, never in file order: file order is invisible in the picture.
+   - **The grammar says what competes.** Only things the naming rule matches compete for labels; other shapes nearby, however close, are not candidates. Which shapes need names is the author's intent, and there is no generic way to infer it from the picture, so it must be stated in the grammar. If a rule is meant to name everything, its form should say so.
+   - **Rules in grammar order.** Each naming rule hands out the labels still free when it runs, in the order the grammar calls the rules (BoxGraph names its arrows, then its boxes). So a label between an arrow and a box goes to the arrow, and the box takes its own nearest free label. That order is written in the notation, not hidden in the file.
+   - Things left without a label answer `null`.
+   - The same holds for region titles (`TITLE (:Name)`, Decision 5): a title goes to the nearest region box, closest first.
 
 ## Long-term direction
 Distil chunks of the engine itself into diagrammatic rewrite rules and compile those back down, so that the system is increasingly expressed in its own notations. Architecture comes first; this is a direction, not a current task.

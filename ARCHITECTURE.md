@@ -32,8 +32,8 @@ geometric                              OmniMeta
 Polygon (computed, no DOM)                  ├─ DefaultMetaNotation ─ BoardGameNotation
                                             ├─ BoxGraphOM, MagicRedNotation, CarsNotation
 "Classic" notations (main-engine)           └─ AnimationNotation
-GraphNotation                            Runtime objects: GraphObject, GraphNode,
-GraphNotation-Common ─ -Node, -Edge        GraphEdge, NamedThing, AnimationController, MagicRedSetup,
+GraphNotation                            Runtime objects: GraphObject,
+GraphNotation-Common ─ -Node, -Edge        NamedThing, AnimationController, MagicRedSetup,
 Labeller                                   AbstractArrowShaft ─ MathchaArrowShaft,
 LabelledGraph ─ BoxGraph, TextGraph        AbstractArrowhead ─ MathchaArrowhead
 LabelledGraph-Node, LabelledGraph-Edge
@@ -77,7 +77,7 @@ Other PRINCIPLES.md entries: **connector attachment** = `path connections` (writ
 **Decision (Joel):** the classic layer is being retired in favour of OmniMeta, and canonical forms are to be used everywhere. Until it is gone, both exist:
 - **Classic** (main-engine), built via `send({vtable:'X'}, 'fromRegion:', scope)`: `GraphNotation` claims nodes and doesn't look inside them; `Labeller` greedily pairs labels with the nearest labellable and draws magenta "LLL" lines into the DOM, from which `LabelledGraph` names things. The blue box-and-arrow meta-notation (classic `DefaultMetaNotation`), `ActiveButton` and the `JS` compiler are deleted (PRINCIPLES.md Decision 5; an OmniMeta `DefaultMetaNotation` replaces it, CLEANUP.md fire 2).
 - **OmniMeta** (omnimeta.js + notation files): PEG-style grammars where each rule is a vtable method. Entry point: `match(grammar, input, rule)` (null on failure), or `NotationGrammar fromDocument` (sets `window.semantics`), which defaults to `match(..., 'Root')`.
-- **`DefaultMetaNotation`** (omnimeta.js; PRINCIPLES.md Decision 5): a box titled `TITLE (:Name)` (title text within `nameEpsilon` outside the box) has its interior parsed by `Name`, a rule of the receiving notation if it has one (`match`), else a notation (`isNotation`: its `_parent` chain reaches `NotationGrammar`; `fromRegion:`). `fromRegion:` returns a table from each TITLE to its result. The parse (rule `TitledRegions`) claims each titled box, which prunes its inside, and its title text; a box with no title isn't claimed, so the search descends into it (Tomas's page-sized white box). Regions are then parsed in reading order (`orderRegions:`, overridable). Diagram errors go to `console.error` and to the receiver's `errors` list, and the region is skipped: a nameless `(:Name)` title, two regions with one title, a Name that is neither rule nor notation, a region that doesn't parse or throws. BoardGameNotation is built on it (§7). It is the diagram's notation when there is no page title (§4 step 7).
+- **`DefaultMetaNotation`** (omnimeta.js; PRINCIPLES.md Decision 5): a box titled `TITLE (:Name)` (title text within `nameEpsilon` outside the box) has its interior parsed by `Name`, a rule of the receiving notation if it has one (`match`), else a notation (`isNotation`: its `_parent` chain reaches `NotationGrammar`; `fromRegion:`). `fromRegion:` returns a table from each TITLE to its result. The parse (rule `TitledRegions`) claims each titled box, which prunes its inside, and its title text, given closest first among the region shapes still reachable (`titleTextNear:`, the same pairing as `Named:`); a box with no title isn't claimed, so the search descends into it (Tomas's page-sized white box). Regions are then parsed in reading order (`orderRegions:`, overridable). Diagram errors go to `console.error` and to the receiver's `errors` list, and the region is skipped: a nameless `(:Name)` title, two regions with one title, a Name that is neither rule nor notation, a region that doesn't parse or throws. BoardGameNotation is built on it (§7). It is the diagram's notation when there is no page title (§4 step 7).
 
 ## 6. OmniMeta substrates
 A match is `m = {vtable: grammar, cursor, memo}`. All mutable state lives on `m`; grammars are meant to be shared and stateless. Backtracking = restore `m.cursor` + throw `fail`. **Invariant:** the cursor rolls back on backtrack; mutation of other objects does not. A *Substrate* owns a cursor type (`initialCursor:`, `cursorKey:`); a *Grammar* reuses one. Combinators: `or: opt: not: lookahead: many: many1: pred:`. There is no memo or left recursion yet (`apply:` is a plain send). `many:` guards against looping by checking that `cursorKey:` changed.
@@ -91,7 +91,7 @@ A match is `m = {vtable: grammar, cursor, memo}`. All mutable state lives on `m`
 | RegionSubstrate | `{scope, consumed:Set<Element>}` (+ transient `dict`) | `claimMatching:`, `claimFirst:onExhausted:piercing:quickTest:` |
 
 `NotationGrammar` (on RegionSubstrate) supplies the shared combinators:
-- `Named:` claims a thing, then claims an optional label near it. The label search can see inside claimed boxes.
+- `Named:` claims a thing, then claims the label closest-first pairing gives it (PRINCIPLES.md Decision 7), else answers name `null`. Just before the claim it captures the rivals: every unclaimed element its rule matches (`unclaimedMatching:`). Then `closestLabelFor:among:from:` pairs rivals with the unclaimed labels (`unclaimedLabels`, which can see inside claimed boxes), tightest pair first (`isName:for:` decides which pairs are allowed; equal distances go in reading order), and only the cluster linked to the claimed thing is paired. Nothing is cached: each claim re-pairs what is still free, which within one rule gives the same answer as pairing all at once, and between rules means earlier rules in the grammar choose first. Caveat: a notation that takes labels with some other rule *between* two claims of the same naming rule would let file order back in; none does today.
 - `Box:` claims a box, then parses its interior with a separate match.
 - `GraphWithVertices:andEdges:` (E* then V*); `BiGraphFrom:via:to:` (only references the endpoints, doesn't claim them); `claimAll:near:within:`.
 - Tunable distances `nameEpsilon` 20, `connectToShapeEpsilon` 3, `connectToTextEpsilon` 15.
@@ -133,10 +133,10 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 | File | Editor | Exercises | Notes |
 |---|---|---|---|
 | principles/1–6 | Mathcha | documentation only (no scripts) | show the *old* encodings (`composite-shape`, `arrow-line`, `is-paragraph`, `data-connects`) |
-| boxGraph-example | Mathcha | vocab, containment, BoxGraph / BoxGraphOM (page title `(:BoxGraphOM)`, so opening parses it) | no red boxes; names never found and connections crash (CLEANUP fire 4) |
+| boxGraph-example | Mathcha | vocab, containment, BoxGraph / BoxGraphOM (page title `(:BoxGraphOM)`, so opening parses it) | no red boxes; boxes A–D and arrows foo, bar, baz read as drawn |
 | labelGraph-example | Mathcha | TextGraph | no omnimeta.js → `init()` fails |
 | containment-stress-test, magic-red-id-test | Mathcha | containment, magic-red ID boxes (container and probe), code boxes, retired class boxes, displaced ids | `#p1` errors: its pentagon isn't normalised (CLEANUP fire 19); demo code assumes names on shafts |
-| notational-dispatch | Mathcha | `DefaultMetaNotation`: boxes titled `(:BoxGraphOM)`, `(:TextGraph)`, `(:ActiveButton)` | the two BoxGraphOM boxes parse; the TextGraph and ActiveButton boxes report errors, kept as reminders: they have no OmniMeta notation |
+| notational-dispatch | Mathcha | `DefaultMetaNotation`: boxes titled `(:BoxGraphOM)`, `(:TextGraph)`, `(:ActiveButton)` | the two BoxGraphOM boxes parse (their names and connections are in the snapshot); the TextGraph and ActiveButton boxes report errors, kept as reminders: they have no OmniMeta notation |
 | hole-carving-test | Mathcha | SweetTalk holes, meta-dispatch, `asJS` | no omnimeta.js |
 | solid-physics-test(-2) | Mathcha | SweetTalk+Descartes, `Polygon intersectWith:`, `vupd` vector arrows, ID boxes naming connectors | -1 has no omnimeta.js; -2's top code box fails reading arrows (CLEANUP fire 6) |
 | id-vanilla | Mathcha | the ID object model (commented-out code at the end of main-engine) | no omnimeta.js |

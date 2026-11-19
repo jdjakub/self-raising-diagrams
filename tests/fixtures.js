@@ -11,7 +11,7 @@ module.exports = [
   { file: 'CamilleNotations/Example — animating a stack.svg', note: 'Affinity; AnimationNotation' },
   { file: 'CamilleNotations/anim-test.svg', note: 'Mathcha; AnimationNotation' },
   { file: 'CamilleNotations/Description of the notation.svg', note: 'Affinity; documentation that loads the engine' },
-  { file: 'boxGraph-example.svg', note: 'Mathcha; BoxGraphOM: names never found, connections crash (fire 4)' },
+  { file: 'boxGraph-example.svg', note: 'Mathcha; BoxGraphOM: names and connections' },
 
   // Magic-red demos (MagicRedNotation; specs/magic-red.spec.js) and classic-layer demos (fire 13)
   { file: 'magic-red-id-test.svg', note: 'magic-red boxes; #p1 sits in an un-normalised Mathcha pentagon; its SweetTalk box predates names on whole connectors' },

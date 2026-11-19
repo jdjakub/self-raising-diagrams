@@ -37,7 +37,7 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
   4. On open: `init()`, then the parse (page title, else `DefaultMetaNotation`) into `semantics`; two page titles are an error. `send(semantics, 'start')` runs the app: AnimationNotation begins its slideshow; `DefaultMetaNotation` starts each region that has a `start`. **Done**: the parse is `init()`'s last step (also on already normalised files), and omnimeta.js runs `init()` on load. `semantics` answers messages through a hidden results vtable that its notation names (`BoardGameResults` holds `exportJSForApp`, moved from BoardGameNotation). The harness no longer calls `init()`. Until step 5, checkers opens with eight region errors, and the demos still need an explicit `fromDocument`.
   5. Page titles in the demos: the agent copies each editor's own text SVG into the PowerPoint and Affinity exports (checkers ×4 including `-normalized`, cars, animating-a-stack); Joel re-exports the Mathcha ones (anim-test, boxGraph-example, notational-dispatch). **Done** for the hand-edited ones: each heading gained its `(:Name)` (cars got a new heading text), the checkers console instruction now says `send(semantics, 'exportJSForApp');`, and both checkers `-normalized` files were regenerated (which also brought them up to the current engine). BoxGraphOM gained a `Root`, so its notational-dispatch boxes parse. Joel re-exported anim-test `(:AnimationNotation)` and boxGraph-example `(:BoxGraphOM)` (its two-line "sample text" became the page title).
   6. Harness launch scripts reduced to "open, read `semantics`", with snapshot changes shown to Joel; ARCHITECTURE.md §4, §5, §7 and this fire updated. **Done**: no spec launches a notation by hand any more (meta-notation.spec.js still runs `DefaultMetaNotation` directly, on purpose, to test it).
-- **Done**: every demo that loads a notation names it with a drawn page title and opens straight into `semantics`. Left for other fires: region ordering conventions (21), BoxGraphOM names (4), the black checkers background (22), and the notations notational-dispatch names that don't exist yet (`TextGraph`, `ActiveButton`).
+- **Done**: every demo that loads a notation names it with a drawn page title and opens straight into `semantics`. Left for other fires: region ordering conventions (21), BoxGraphOM names (4, done), the black checkers background (22), and the notations notational-dispatch names that don't exist yet (`TextGraph`, `ActiveButton`).
 - **Decided** (PRINCIPLES.md Decision 5): drawn `(:Name)` titles. A box titled `TITLE (:Name)` is parsed by `Name`: (b) is extracted from BoardGameNotation as the new `DefaultMetaNotation`, assumed when there is no page title, and (a) is retired. A bare `(:Name)` text on the page names the whole diagram's notation. Opening the SVG runs `init()` automatically; starting the notation is a manual console command. `ActiveButton` goes with (a). Rejected: a red code box as the launcher (works today, but the notation is named in code and vanishes after running), and an SVG attribute written by `prepare` (invisible in the drawing).
 - **What**: there are five conflicting mechanisms:
   - (a) blue box + blue arrow to a name text (`DefaultMetaNotation`, classic, broken);
@@ -69,18 +69,16 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
 - **Question**: when saving a running diagram becomes a use case: what are the commit points, how is each app's state written into the document, and does a saved run resume on opening?
 - **Decision**: JOEL, later (feature work, after the fires). Until then it is a known gap in hard requirement 2 (AGENTS.md).
 
-### 4. Two labelling semantics: Labeller vs `Named:`
-- **What**:
+### 4. Two labelling semantics: Labeller vs `Named:` (**done**)
+- **Decided** (PRINCIPLES.md Decision 7, 2026-11-19): closest first, among only the things the naming rule matches (option B; the alternative, every drawn shape competing, was rejected because which shapes need names is authorial intent stated in the grammar). Rules hand out the labels still free when they run, in grammar order; unnamed is `null`. Region titles follow the same rule. Multi-line labels were already a per-notation choice (`LabelSel`), so nothing to do there. The classic `Labeller` is left as it is until the classic layer goes.
+- **What it was**:
   - Classic `Labeller` matches labels globally: closest pair first, arrows labelled at their origin, single-line texts only.
   - OmniMeta `Named:` matches in document order, first come first served, using the whole connector and any text.
   - Retiring the classic layer silently changes which label names which thing.
   - `BoxGraphOM Label` still uses the classic constant `ALL_LABELS` (`.is-paragraph`), so OmniMeta BoxGraph names are never found **[confirmed]**: every box and arrow in boxGraph-example comes out unnamed.
   - Separately, asking BoxGraphOM which boxes an arrow connects crashes **[confirmed]**: the graph object passes the *named wrapper* to `epsilonFor:`, which expects a raw element. It works in notations whose vertices aren't `Named:` (checkers' combos graph, the animation sequences).
   - Behind the `ALL_LABELS` bug is a second crash of the same kind **[confirmed]** (found during fire 2, 2026-11-18): with `Label` fixed, both BoxGraphOM regions of notational-dispatch fail with "TypeError: thing.matches is not a function". `isName:for:` expects a raw element, but BoxGraphOM's `Box`/`Arrow` return `GraphNode`/`GraphEdge` wrappers that only forward messages, against the "return raw elements" convention. With both patched in the page, bg2 reads as drawn (boxes A–D, arrows foo, bar, baz); in bg1 the arrow is foo and the boxes are unnamed. Unnamed things come out as `undefined`, though `Named:`'s comment promises `null`.
-  - Proposed fix (agent, once approved; independent of the ordering question below): drop BoxGraphOM's `Label` override; have `Box`/`Arrow` return raw elements; have the graph code look through the `NamedThing` wrapper where it needs geometry (fixes the `connectionsOf:` crash too); give unnamed things `null`.
-- **Prediction**: keep `Named:`'s structure but make the matching independent of document order (closest first among candidates). Document order is invisible in the picture, so depending on it breaks "no hidden state". Single-line vs multi-line becomes a per-notation `LabelSel`.
-- **Confidence**: medium.
-- **Decision**: JOEL.
+- **Done**: `Named:` and region titles pair closest first (ARCHITECTURE.md §5). The BoxGraphOM bugs are fixed as proposed: its `Label` override is gone, `Box`/`Arrow` return the drawn elements (`GraphNode`/`GraphEdge` deleted), the graph code looks through `NamedThing` (`domOf`), unnamed is `null`. boxGraph-example and notational-dispatch's bg2 read as drawn (boxes A–D; arrows foo, bar, baz, each connecting the right boxes); bg1's arrow is foo and its boxes are unnamed, as drawn. anim-test's sequence box is now named by its title "Operation 1", just above it, rather than by the green "disc" label below it that names the circle (that label is only referenced by the naming arrow, not claimed, so it came first in the file). No region title changed.
 
 ### 5. Which files are sources and which are derived?
 - **What**:
@@ -188,7 +186,7 @@ One quick call per file:
 
 | Item | Prediction | Conf. |
 |---|---|---|
-| `BoxGraphOM Box` "TEMP black only" | resolve with fire 4 | medium |
+| `BoxGraphOM Box` "TEMP black only" | Decision 7 makes this a real grammar statement: only black rects are boxes, so only they compete for names. Keep or widen it when BoxGraphOM is next used | medium |
 | `VertexGrammar` (unused) | keep: issues.txt plans rect recognition with it | medium |
 | `TextGraph asJS`, `BoxGraph asJSOG` (classic; `ActiveButton` deleted in fire 2) | port or drop with the retirement | medium |
 | untracked, gitignored `svgEdit-old.js`, `geometry.js` | local only; you may delete | high |
@@ -255,7 +253,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 
 **Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15, 16, 14 (after its plan), 13 (after fire 9's triage), 17, 22 (done).
 
-**Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4), arrows (6). Each port adds harness tests for the Mathcha demos it revives.
+**Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6). Each port adds harness tests for the Mathcha demos it revives.
 
 **Phase 5: delete.** Remove the classic layer from main-engine and archive the legacy demos (9). Update ARCHITECTURE.md.
 

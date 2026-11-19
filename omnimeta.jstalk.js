@@ -789,29 +789,55 @@ vtables.RegionSubstrate = {
   // _parent, with no separate grammar and no lending (a rule that genuinely
   // needs full DOMMeta machinery can still lend explicitly).
   ['claimMatching:']: (self, designator) => {
-    const selRule = (typeof designator === 'string') ? designator + 'Sel' : null;
-    const sel = (selRule && hasRule(self, selRule)) ? ⟦self apply: selRule⟧ : null;
+    const quickTest = ⟦self quickTestFor: designator⟧;
     return ⟦self
-      claimFirst: (elem) => {
-        // predicate: does the designator match at this element?
-        // Runs the rule via transient focus; returns {value} or null.
-        const { scope, consumed } = self.cursor;
-        const savedCursor = self.cursor;
-        self.cursor = { scope, consumed, dict: elem };
-        try {
-          const v = ⟦self applyRule: designator⟧;
-          self.cursor = savedCursor;
-          return { value: v };
-        } catch (f) {
-          if (f !== fail) throw f;
-          self.cursor = savedCursor;
-          return null;
-        }
-      }
+      claimFirst: (elem) => ⟦self tryAt: elem rule: designator⟧
       onExhausted: () => { throw fail; }
       piercing: false
-      quickTest: sel ? (e => e.matches(sel)) : null
+      quickTest: quickTest
     ⟧;
+  },
+
+  // Does the designator match at this element? Runs the rule via transient
+  // focus; returns {value} or null. Changes nothing.
+  ['tryAt:rule:']: (self, elem, designator) => {
+    const savedCursor = self.cursor;
+    self.cursor = { scope: savedCursor.scope, consumed: savedCursor.consumed, dict: elem };
+    try {
+      const v = ⟦self applyRule: designator⟧;
+      self.cursor = savedCursor;
+      return { value: v };
+    } catch (f) {
+      if (f !== fail) throw f;
+      self.cursor = savedCursor;
+      return null;
+    }
+  },
+  ['matchesAt:rule:']: (self, elem, designator) => !!⟦self tryAt: elem rule: designator⟧,
+
+  // The cheap CSS pre-filter for a rule named `designator`, from its <Rule>Sel.
+  ['quickTestFor:']: (self, designator) => {
+    const selRule = (typeof designator === 'string') ? designator + 'Sel' : null;
+    const sel = (selRule && hasRule(self, selRule)) ? ⟦self apply: selRule⟧ : null;
+    return sel ? (e => e.matches(sel)) : null;
+  },
+
+  // Every element claimMatching: could claim next or later in this region, in
+  // document order: what a run of claims would reach, without claiming any.
+  ['unclaimedMatching:']: (self, designator) => {
+    const { scope, consumed } = self.cursor;
+    const quickTest = ⟦self quickTestFor: designator⟧;
+    const found = [];
+    const search = (elem) => {
+      if (consumed.has(elem)) return;   // structural: skip AND prune
+      if ((!quickTest || quickTest(elem)) && ⟦self matchesAt: elem rule: designator⟧) {
+        found.push(elem);               // a claim here stops descent, and prunes it
+        return;
+      }
+      for (const child of elem.children) search(child);
+    };
+    search(scope);
+    return found;
   },
 
   // claimFirst:onExhausted:piercing:quickTest — the shared claim core. Descends the
@@ -892,39 +918,73 @@ vtables.NotationGrammar = {
   },
 
   // ---- Named: decorator combinator ----------------------------------------
-  // Named(inner): claim the inner thing, then claim a name-text near it.
-  // TOTAL and OPTIONAL: no nearby text ⇒ name: null (still wrapped). Consumers
-  // enforce non-null if they need it. Passed as a designator via the thunk
+  // Named(inner): claim the inner thing, then claim the label it is given by
+  // closest-first pairing (PRINCIPLES Decision 7): among the unclaimed things
+  // `inner` matches and the unclaimed labels, the tightest label-thing pair is
+  // settled first, then the next, and so on. File order plays no part, and
+  // shapes `inner` doesn't match never compete. TOTAL and OPTIONAL: a thing
+  // left without a label gets name: null (still wrapped). Passed as a
+  // designator via the thunk
   //   (self) => ⟦self Named: 'Box'⟧
-  // The name-text, if found, is CLAIMED (consumed) — proximity-labelling is
-  // exclusive; a label can name at most one thing.
+  // The label is CLAIMED (consumed): a label names at most one thing.
   ['Named:']: (self, inner) => {
-    const thing = ⟦self claimMatching: inner⟧;         // inner claims at region level
-    const label = ⟦self nameTextNear: thing⟧;          // null if none
-    return { vtable: 'NamedThing', name: label?.dataset.string, inner: thing };
+    const rivals = ⟦self unclaimedMatching: inner⟧;    // captured before the claim
+    const thing  = ⟦self claimMatching: inner⟧;        // inner claims at region level
+    const label  = ⟦self closestLabelFor: thing among: rivals
+                          from: ⟦self unclaimedLabels⟧⟧;
+    if (label) ⟦self claimElement: label⟧;
+    return { vtable: 'NamedThing', name: label ? label.dataset.string : null, inner: thing };
   },
-  
-  // nameTextNear: — claim an unconsumed Text element Near `thing`. Returns the
-  // text's string on success, or null when none is near (optional ⇒ no fail).
-  // Reuses the shared claim core, so the found text + its wrapper are consumed
-  // and participate in pruning identically to vertex/edge claims.
-  ['nameTextNear:']: (self, thing) =>
-    send(self, 'claimFirst:', (elem) => {
-            const { scope, consumed } = self.cursor;
-            const savedCursor = self.cursor;
-            self.cursor = { scope, consumed, dict: elem };
-            let text = null;
-            try { text = ⟦self applyRule: 'Label'⟧; }   // is elem a text element?
-            catch (f) { if (f !== fail) throw f; }
-            self.cursor = savedCursor;
-            if (text === null) return null;
-            return ⟦self isName: text for: thing⟧ ? { value: text } : null;
-          },
-          'onExhausted:', () => null,   // optional: null, not fail
-          'piercing:', true, // Search for labels may pierce the opacity of claimed vertices
-          'quickTest:', hasRule(self, 'LabelSel')
-                          ? (e => e.matches(⟦self LabelSel⟧))
-                          : null),
+
+  // Every unclaimed Label in the region, looking inside claimed boxes too (the
+  // curtain lifts for looking, not for taking).
+  ['unclaimedLabels']: (self) => {
+    const { scope, consumed } = self.cursor;
+    const sel = hasRule(self, 'LabelSel') ? ⟦self LabelSel⟧ : '*';
+    return [...scope.querySelectorAll(sel)]
+      .filter(e => !consumed.has(e) && ⟦self matchesAt: e rule: 'Label'⟧);
+  },
+
+  // Closest-first pairing of `labels` with `things` (which include `thing`):
+  // the label `thing` ends up with, or null. A label can go to a thing only if
+  // it isName:for: it. Only the cluster of things and labels linked to `thing`
+  // through such pairs can affect the answer, so only that is paired. Equal
+  // distances go in reading order.
+  ['closestLabelFor:among:from:']: (self, thing, things, labels) => {
+    const memo = new Map();   // label -> (thing -> fits?)
+    const fits = (l, t) => {
+      if (!memo.has(l)) memo.set(l, new Map());
+      const m = memo.get(l);
+      if (!m.has(t)) m.set(t, ⟦self isName: l for: t⟧);
+      return m.get(t);
+    };
+    const cThings = [thing], cLabels = [];
+    for (let i = 0, j = 0; i < cThings.length || j < cLabels.length; ) {
+      for (; i < cThings.length; i++)
+        for (const l of labels) if (!cLabels.includes(l) && fits(l, cThings[i])) cLabels.push(l);
+      for (; j < cLabels.length; j++)
+        for (const t of things) if (!cThings.includes(t) && fits(cLabels[j], t)) cThings.push(t);
+    }
+    const order = new Map(inReadingOrder([...cLabels, ...cThings]).map((e, k) => [e, k]));
+    const pairs = [];
+    for (const t of cThings) for (const l of cLabels)
+      if (fits(l, t)) pairs.push({ t, l, d: ⟦t signedDistanceTo: l⟧ });
+    pairs.sort((p, q) => p.d - q.d || order.get(p.l) - order.get(q.l) || order.get(p.t) - order.get(q.t));
+    const usedT = new Set(), usedL = new Set();
+    for (const { t, l } of pairs) {
+      if (usedT.has(t) || usedL.has(l)) continue;
+      if (t === thing) return l;
+      usedT.add(t); usedL.add(l);
+    }
+    return null;
+  },
+
+  // Consume one known element (and its wrapper), as a claim would.
+  ['claimElement:']: (self, elem) => ⟦self
+    claimFirst: (e) => (e === elem ? { value: e } : null)
+    onExhausted: () => { throw fail; }
+    piercing: true
+    quickTest: null⟧,
 
   // candidate is Near thing iff thing's boundary is within epsilon of the
   // candidate's closest point to thing. signedDistanceToPt: is <0 inside,
@@ -962,7 +1022,7 @@ vtables.NotationGrammar = {
   
   // Claim every unconsumed element matching focus-rule `rule` whose distance
   // to `anchor` is within eps. Satellite pattern: markers-on-path, wheels-
-  // near-body, (cf. nameTextNear:). Returns the claimed list (possibly empty).
+  // near-body, (cf. Named:). Returns the claimed list (possibly empty).
   ['claimAll:near:within:']: (self, rule, anchor, eps) => {
     const selRule = rule + 'Sel';
     const sel = hasRule(self, selRule) ? ⟦self apply: selRule⟧ : null;
@@ -1092,7 +1152,7 @@ vtables.NotationGrammar = {
 // "semantic face" of the notation — distinct from the grammar face above.
 vtables['GraphObject'] = {
   ['nodeAt:']: (self, pt) => self.nodes.find(n =>
-    ⟦n signedDistanceToPt: pt⟧ <= self.epsilonFor(n)) || null,
+    ⟦n signedDistanceToPt: pt⟧ <= self.epsilonFor(domOf(n))) || null,
 
   ['connectionsOf:']: (self, edge) => {
     if (edge._connections) return edge._connections;
@@ -1101,20 +1161,17 @@ vtables['GraphObject'] = {
   },
 };
 
-// Node / edge wrappers: forward unknown messages (vertices, endpoints,
-// signedDistanceToPt:, ...) to the wrapped DOM element.
-vtables['GraphNode'] = {
-  ['doesNotUnderstand:']: (self, [sel, ...args]) => sendNoKw(self.dom, sel, ...args),
-};
-vtables['GraphEdge'] = {
-  ['doesNotUnderstand:']: (self, [sel, ...args]) => sendNoKw(self.dom, sel, ...args),
-};
-
 // NamedThing: a decorated node/edge carrying an optional name. Answers `name`;
 // forwards everything else to the inner thing (which itself forwards to its DOM).
 vtables['NamedThing'] = {
   ['name']: (self) => self.name,
   ['doesNotUnderstand:']: (self, [sel, ...args]) => sendNoKw(self.inner, sel, ...args),
+};
+
+// The drawn element behind a thing, looking through NamedThing wrappers.
+domOf = (thing) => {
+  while (thing && !(thing instanceof Element)) thing = thing.inner;
+  return thing;
 };
 
 // ── DefaultMetaNotation ──────────────────────────────────────────────────────
@@ -1164,21 +1221,25 @@ vtables.DefaultMetaNotation = {
   // `TITLE (:Name)` => [whole, TITLE, Name], TITLE possibly ''; null if not a title.
   ['parseTitle:']: (self, s) => (s || '').match(/^\s*(.*?)\s*\(:(\w+)\)\s*$/),
 
-  // The first unclaimed title text (document order) near `box`, or null. Looks
-  // inside claimed boxes too, like Named:'s label search.
+  // The title text `box` is given, or null: titles are paired closest first
+  // with the region shapes still in play, like Named:'s labels (PRINCIPLES
+  // Decision 7). Looks inside claimed boxes too, like Named:'s label search.
   ['titleTextNear:']: (self, box) => {
-    const { scope, consumed } = self.cursor;
-    for (const t of scope.querySelectorAll(⟦self LabelSel⟧))
-      if (!consumed.has(t) && ⟦self parseTitle: t.dataset.string⟧ && ⟦self isName: t for: box⟧) return t;
-    return null;
+    const titles = ⟦self unclaimedLabels⟧.filter(t => ⟦self parseTitle: t.dataset.string⟧);
+    return ⟦self closestLabelFor: box among: ⟦self unclaimedRegionShapes⟧ from: titles⟧;
   },
 
-  // Consume one known element (and its wrapper), as a claim would.
-  ['claimElement:']: (self, elem) => ⟦self
-    claimFirst: (e) => (e === elem ? { value: e } : null)
-    onExhausted: () => { throw fail; }
-    piercing: true
-    quickTest: null⟧,
+  // Region shapes the TitledRegions search can still reach: any not inside a
+  // claimed (titled) region. Untitled boxes are looked through, so nesting in
+  // them doesn't hide a shape.
+  ['unclaimedRegionShapes']: (self) => {
+    const { scope, consumed } = self.cursor;
+    const reachable = (e) => {
+      for (; e && e !== scope; e = e.parentElement) if (consumed.has(e)) return false;
+      return true;
+    };
+    return [...scope.querySelectorAll(⟦self TitledBoxSel⟧)].filter(reachable);
+  },
 
   // Overridable: the order regions are parsed in (fire 21 will let a diagram say).
   ['orderRegions:']: (self, regions) => inReadingOrder(regions, r => r.box),
@@ -1319,7 +1380,7 @@ vtables.BoxGraphOM = {
   ['Box']: (self) => {
     const elt = self.cursor.dict;
     ⟦self pred: elt.tagName === 'rect' && elt.style.stroke === 'rgb(0, 0, 0)'⟧; // TEMP black only
-    return { vtable: 'GraphNode', dom: elt };
+    return elt;
   },
 
   // Arrow = <polyline|line> | <path> which isClosed, !isArrowhead
@@ -1327,12 +1388,6 @@ vtables.BoxGraphOM = {
     const elt = self.cursor.dict;
     ⟦self pred: ['polyline','line'].includes(elt.tagName)
               || (elt.tagName === 'path' && !⟦elt isClosed⟧ && !⟦elt isArrowhead⟧)⟧;
-    return { vtable: 'GraphEdge', dom: elt };
-  },
-
-  ['Label']: (self) => {
-    const elt = self.cursor.dict;
-    ⟦self pred: elt.matches(ALL_LABELS)⟧; // TODO inline constant from main-engine
     return elt;
   },
 };

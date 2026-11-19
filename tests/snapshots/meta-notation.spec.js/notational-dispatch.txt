@@ -1,6 +1,12 @@
 ## results, in parse order
   "bg1" -> object
+    boxes: (unnamed), (unnamed)
+    arrow "foo": (unnamed) -> (unnamed)
   "bg2" -> object
+    boxes: "A", "B", "C", "D"
+    arrow "foo": "A" -> "B"
+    arrow "bar": "A" -> "C"
+    arrow "baz": "B" -> "D"
 ## diagram errors
   Region title "b2 (:ActiveButton)" at 519,51 names ActiveButton, which is neither a rule of DefaultMetaNotation nor a notation
   Region title "b3 (:ActiveButton)" at 79,291 names ActiveButton, which is neither a rule of DefaultMetaNotation nor a notation

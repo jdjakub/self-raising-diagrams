@@ -159,9 +159,9 @@ test('BoxGraphOM: boxGraph-example.svg', async ({ page }) => {
   const lines = await inPage(page, () => {
     const g = semantics; // page title (:BoxGraphOM)
     if (!g) return ['BoxGraphOM parse failed'];
-    const name = (nt) => (nt.name === undefined ? '(unnamed)' : JSON.stringify(nt.name));
+    const name = (nt) => (nt.name === null ? '(unnamed)' : JSON.stringify(nt.name));
     const out = ['## boxes'];
-    g.nodes.forEach((n) => out.push(name(n) + ': ' + __el(n.inner.dom)));
+    g.nodes.forEach((n) => out.push(name(n) + ': ' + __el(n.inner)));
     out.push('', '## arrows');
     g.edges.forEach((e) => {
       let conn;
@@ -170,7 +170,7 @@ test('BoxGraphOM: boxGraph-example.svg', async ({ page }) => {
       } catch (err) {
         conn = 'ERROR ' + err.message;
       }
-      out.push(name(e) + ': ' + __el(e.inner.dom) + ' connects: ' + conn);
+      out.push(name(e) + ': ' + __el(e.inner) + ' connects: ' + conn);
     });
     return out;
   });

@@ -1,10 +1,10 @@
 ## boxes
-(unnamed): rect @50,68 90x80 fill=rgb(255, 255, 255)
-(unnamed): rect @190,68 90x80 fill=rgb(255, 255, 255)
-(unnamed): rect @50,198 90x80 fill=rgb(255, 255, 255)
-(unnamed): rect @190,198 90x80 fill=rgb(255, 255, 255)
+"A": rect @50,68 90x80 fill=rgb(255, 255, 255)
+"B": rect @190,68 90x80 fill=rgb(255, 255, 255)
+"C": rect @50,198 90x80 fill=rgb(255, 255, 255)
+"D": rect @190,198 90x80 fill=rgb(255, 255, 255)
 
 ## arrows
-(unnamed): line @130,108 78x0 fill=none connects: ERROR can't access property "contains", elt.classList is undefined
-(unnamed): line @70,138 0x88 fill=none connects: ERROR can't access property "contains", elt.classList is undefined
-(unnamed): line @250,128 0x98 fill=none connects: ERROR can't access property "contains", elt.classList is undefined
+"foo": line @130,108 78x0 fill=none connects: "A" -> "B"
+"bar": line @70,138 0x88 fill=none connects: "A" -> "C"
+"baz": line @250,128 0x98 fill=none connects: "B" -> "D"
