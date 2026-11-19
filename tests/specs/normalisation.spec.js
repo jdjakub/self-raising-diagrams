@@ -1,7 +1,7 @@
 // Stage 3: the normalised document itself, one diagram per editor.
 // After init() (run by opening the file), the whole <svg> tree is written out one element per line (indented by
 // depth), preceded by a summary counting the canonical forms. To keep diffs about
-// meaning rather than noise (until CLEANUP.md fire 3 settles caches vs meaning):
+// meaning rather than noise (the canonical form is document, not cache: PRINCIPLES.md Decision 6):
 //   - auto-generated ids (e12, t41, ...) are shown as id=auto; ids from the editor or
 //     the user are kept;
 //   - attributes are sorted by name;

@@ -163,7 +163,13 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 - Contrast OmniMeta `Named:`: a claimed label lives only in the cursor's `consumed` Set, undone on backtrack and never written to the DOM.
 
 ## 11. Document vs JS state (hard requirement 2)
-The DOM mixes, unmarked: geometry-derivable caches (`data-origin-pt` etc., `data-string`, `data-connects`/`-connectors`/`origin`/`target`, auto ids, LLL lines); meaningful state (ids set by `#` boxes, which are then deleted as scaffolding under Decision 3's scoped exception: the drawn names survive in the ids, but reloading the *original* file re-runs the boxes); and pipeline progress (`data-normalized`). JS-only properties on elements: `pieceName`, `zone`, `js_func`, `_connections`, and the animation's `animState`/`timerId`/ `activeAnim`. The last three change what the user sees but are never written back, so a reload resets the animation **[inferred]**.
+PRINCIPLES.md Decision 6: the canonical form is the document; caches stay out of it. What the DOM holds after `init()`:
+- **Canonical form** (document): the wrapper classes, nesting by containment, connector ends and directions (`data-origin-pt`/`-target-pt`/`-origin-out`/`-target-out`, `data-end-pts`/`-end-outs`) and `data-string`. Normalisation writes them once; an already normalised file is read straight from them. Code that changes geometry must keep them consistent; today nothing does (`vupd` and the drag handles leave stale ends, fire 6).
+- **Ids**: drawn names from `#` boxes (meaning; the boxes are then deleted as scaffolding under Decision 3's scoped exception, so reloading the *original* file re-runs them), editor ids, and auto ids (`e411`, `t41`). Auto ids are handles, numbered in file order: consistent within a document, so notations use them as names (BoardGameNotation's and AnimationNotation's state names); tests compare them up to renaming.
+- **Pipeline marker**: `data-normalized` (the file is already canonical; `init()` skips to the parse).
+- **Classic leftovers**, going with the classic layer: `data-connects`/`-connectors`/`origin`/`target` and the magenta "LLL" lines.
+
+JS-only, and that's correct for caches and parse results: `pieceName`, `zone`, `js_func`, `_connections`, `semantics`, `magicRed`. JS-only as a known gap: the animation's `animState`/`timerId`/`activeAnim` and its animated styles (held by the browser's animations, not written to attributes), so a reload restarts the slideshow from the drawn initial state. Saving a running diagram is deferred (CLEANUP.md fire 23).
 
 ## 12. Regression harness (`tests/`)
 Playwright driving its own Firefox build over `file://`. It is dev-only: no SVG loads anything from `tests/`, and runtime stays dependency-free. Commands and the snapshot-approval rule are in AGENTS.md "Testing".

@@ -58,20 +58,16 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
 - **Question**: what explicit, drawn convention lets a diagram state such dependencies?
 - **Decision**: JOEL, later.
 
-### 3. Hard requirement 2 has no convention, so caches and meaning are mixed
-- **What**:
-  - Derivable caches (`data-origin-pt`, `data-string`, `data-connects`, auto ids, the magenta labelling lines) sit in the DOM unmarked, next to meaning (ids set by `#` boxes).
-  - Caches go stale: `vupd` and the drag handles move geometry without updating `data-*-pt`.
-  - `init()` deletes the used red boxes; that is now deliberate (Decision 3: red boxes are setup scaffolding, scoped exception to requirement 2). `exposeGeometryControls` rewraps elements in a `<g>` (its own comment warns "will break lots of stuff").
-  - Animation state (`animState` etc.) changes what you see but lives only in JS (§11).
-- **Why it's hot**: the harness must choose what to snapshot. If a serialised DOM is full of caches, every harmless change shows up as noise.
-- **Prediction**:
-  - Pure caches move to JS (e.g. a `WeakMap` keyed by element), or carry a marked prefix such as `data-cache-*` and are thrown away before saving.
-  - Unprefixed `data-*` is reserved for meaning.
-  - Loading never deletes content.
-  - Self-raising runtime state (animation position) is written to the DOM at commit points.
-- **Confidence**: medium.
-- **Decision**: JOEL. **Blocks**: the final snapshot format; phase 1 starts with snapshots that ignore caches.
+### 3. Hard requirement 2 has no convention, so caches and meaning are mixed (**done**)
+- **Decided** (PRINCIPLES.md Decision 6): the canonical form is the document. Connector ends and directions (`data-origin-pt` etc., `data-end-pts`) and `data-string` are not caches: normalisation channels every editor's quirks into them, and for PowerPoint arrows (one filled outline) they are the only record of where the ends are. Code that changes geometry must keep them consistent (fire 6). A cache is anything recomputable from the canonical form alone, and lives in JS. Auto ids stay as they are: consistent within a document and determined by it, so they may serve as names; tests compare them up to renaming. Saving a running diagram is deferred (fire 23).
+- **Done**: a decision only; no code changed. The normalisation snapshots already record the canonical form, so their format stands.
+- **Left for other fires**: the classic caches (`data-connects`/`-connectors`/`origin`/`target`, the magenta labelling lines) go with the classic layer (Decision 1); stale ends after `vupd` or the drag handles, and `exposeGeometryControls` rewrapping elements in a `<g>` (its own comment warns "will break lots of stuff"), belong to arrow and geometry editing (fire 6).
+- **What it was**: derivable caches and meaning sat in the DOM unmarked; `vupd` and the drag handles moved geometry without updating `data-*-pt`; animation state lived only in JS. The harness had to choose what to snapshot.
+
+### 23. Saving a running diagram
+- **What**: runtime state of self-raising apps lives only in JS. AnimationNotation's position and its animated styles (held by the browser's animations, never written to attributes) are lost on reload, which starts from the drawn initial state; a checkers game played inside the diagram would be too. Hard requirement 2 asks for such state to be written to the document at commit points. Decision 3 calls the document after `init()` a run, not something to save, and anything a code box sets up only in JS would be lost from a saved run.
+- **Question**: when saving a running diagram becomes a use case: what are the commit points, how is each app's state written into the document, and does a saved run resume on opening?
+- **Decision**: JOEL, later (feature work, after the fires). Until then it is a known gap in hard requirement 2 (AGENTS.md).
 
 ### 4. Two labelling semantics: Labeller vs `Named:`
 - **What**:
@@ -108,6 +104,7 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
   - `vupd`, used by solid-physics-test-2 to move vector arrows, also needs the raw classes, so it is broken.
   - Canonical `connector-wrapper` is read-only: nothing can move its endpoints. Affinity and PowerPoint arrows have no setter at all.
   - The commented-out MathchaVocab protocol (`isArrowhead:`, `isConnector:`, `arrowGrammar`) and the `EditorVocab` comment describe a design (the vocabulary owns editor quirks) that the code doesn't follow.
+- **Constraint** (Decision 6): connector ends and directions are canonical form, so any arrow editing must update them along with the drawn geometry.
 - **Prediction**:
   - Reading uses `connector-wrapper` data only.
   - Arrow editing is new work, deferred until after cleanup; solid-physics-test-2 goes on the known-broken list until then.
@@ -250,7 +247,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
    - `boxGraph-example.svg`: BoxGraphOM. This should expose the fire 4 names bug.
 
    Results are serialised with DOM references replaced by ids.
-3. **Normalisation snapshots** (**done**; `specs/normalisation.spec.js`): the serialised DOM after `init()`, one fixture per editor (Mathcha, Affinity, PowerPoint). Until fire 3 is decided, caches stay in, but auto-ids are blanked, attributes sorted and long decimals rounded, so diffs stay about meaning.
+3. **Normalisation snapshots** (**done**; `specs/normalisation.spec.js`): the serialised DOM after `init()`, one fixture per editor (Mathcha, Affinity, PowerPoint). What it records is the canonical form, which is document, not cache (fire 3); auto-ids are blanked, attributes sorted and long decimals rounded, so diffs stay about meaning.
 4. **Generated-file check** (**done**; `specs/generated.spec.js`): every `.jstalk.js` is listed in `compile-jstalk`, and its committed `.js` matches the transpiler's output.
 5. One command (**done**): `cd tests && npm test`, documented in AGENTS.md "Testing".
 
