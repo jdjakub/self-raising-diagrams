@@ -74,6 +74,11 @@ Resolutions of conflicts between competing implementations. Newest last.
    - **Rules in grammar order.** Each naming rule hands out the labels still free when it runs, in the order the grammar calls the rules (BoxGraph names its arrows, then its boxes). So a label between an arrow and a box goes to the arrow, and the box takes its own nearest free label. That order is written in the notation, not hidden in the file.
    - Things left without a label answer `null`.
    - The same holds for region titles (`TITLE (:Name)`, Decision 5): a title goes to the nearest region box, closest first.
+8. **Derived files are written by a command and checked for drift, never kept by hand.**
+   - **Sources** are the diagrams as their editor exported them (with the hand edits Decision 5 allows), plus the hand-made skins the HTML apps draw their shapes from (`CheckersApp/checkers.svg`, `CarsApp/cars-spin.svg`). A skin is a source in its own right, not a copy to keep in step with the diagram it came from.
+   - **Derived files** are the `-normalized.svg` files and the apps' data files (CheckersApp's rules, from `exportJSForApp`). A harness command writes them from their sources, and the suite fails if a committed one differs from what the command would write, as it already does for a generated `.js`. Nobody edits or pastes them by hand.
+   - **Normalised files stay** because opening an already normalised document is a real path (Decision 6), and they are its fixtures.
+   - **Apps load their data with `<script src>`**, which works over `file://`. Auto-id state names in the data are fine (Decision 6): they are regenerated together with the diagram they come from.
 
 ## Long-term direction
 Distil chunks of the engine itself into diagrammatic rewrite rules and compile those back down, so that the system is increasingly expressed in its own notations. Architecture comes first; this is a direction, not a current task.

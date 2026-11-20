@@ -4,9 +4,9 @@
 module.exports = [
   // Collaborator notations (OmniMeta; expected to work)
   { file: 'TomasNotations/checkers.svg', note: 'PowerPoint; BoardGameNotation' },
-  { file: 'TomasNotations/checkers-normalized.svg', note: 'pre-normalised: init() skips straight to the parse (fire 5)' },
+  { file: 'TomasNotations/checkers-normalized.svg', note: 'pre-normalised: init() skips straight to the parse; derived from checkers.svg (npm run regenerate)' },
   { file: 'TomasNotations/checkers-turkish.svg', note: 'PowerPoint; BoardGameNotation' },
-  { file: 'TomasNotations/checkers-turkish-normalized.svg', note: 'pre-normalised (fire 5)' },
+  { file: 'TomasNotations/checkers-turkish-normalized.svg', note: 'pre-normalised; derived from checkers-turkish.svg (npm run regenerate)' },
   { file: 'TomasNotations/cars.svg', note: 'PowerPoint; CarsNotation (unfinished: finds no cars, fire 15)' },
   { file: 'CamilleNotations/Example — animating a stack.svg', note: 'Affinity; AnimationNotation' },
   { file: 'CamilleNotations/anim-test.svg', note: 'Mathcha; AnimationNotation' },
@@ -41,6 +41,6 @@ module.exports = [
   { file: 'rect-controls-wiring-diagram.svg' },
   { file: 'solid-physics-test-2-theory.svg' },
   { file: 'CamilleNotations/Extra ideas.svg' },
-  { file: 'TomasNotations/CheckersApp/checkers.svg', note: 'iframe source for CheckersApp' },
-  { file: 'TomasNotations/CarsApp/cars-spin.svg', note: 'iframe source for CarsApp' },
+  { file: 'TomasNotations/CheckersApp/checkers.svg', note: 'iframe source for CheckersApp: a hand-made skin, a source (Decision 8)' },
+  { file: 'TomasNotations/CarsApp/cars-spin.svg', note: 'iframe source for CarsApp: a hand-made skin, a source (Decision 8)' },
 ];

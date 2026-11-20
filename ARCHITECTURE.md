@@ -117,7 +117,7 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 - Pieces are identified by `similarShapes` against the legend's examples; zones by a hardcoded `stroke-width` selector.
 - Side effect: installs `boardPieces`/`boardZones` closures on the shared vtable, breaking the stateless-grammar rule.
 - Launch: the heading is the page title (`CHECKERS (:BoardGameNotation)`), so opening runs `init()` and parses into `semantics`. Then `send(semantics, 'exportJSForApp')` (`BoardGameResults`; the console instruction drawn on the diagram says so) returns JS source, pasted by hand into `CheckersApp/index.html` (the Turkish rules are the active block now).
-- `*-normalized.svg` have `data-normalized`, so `init()` skips to step 7 and parses them straight away; they give the same results as the raw files. They are regenerated from the raw files whenever the raw files change (last: fire 2 step 5, by serialising the document after `init()`).
+- `*-normalized.svg` have `data-normalized`, so `init()` skips to step 7 and parses them straight away; they give the same results as the raw files. They are derived files (PRINCIPLES.md Decision 8): `cd tests && npm run regenerate` rewrites them from the raw files (the document after opening, serialised), and the suite fails if they have drifted.
 - `testCheckers` (Tomas's own assertions) now fails, because it hardcodes auto-ids that have shifted. The harness runs a port of it that compares ids by order of appearance; that passes on the raw and normalised files.
 
 **CarsNotation** (`cars-notation.jstalk.js`, PowerPoint `cars.svg`; unfinished: on cars.svg it currently finds no cars, see CLEANUP.md fire 15). `Root = Car* RoadPath* Arrow*`. `Car` = a 9-vertex polygon plus exactly 2 circles within 10px (`claimAll:near:within:`). `RoadPath` = a path with stroke-width `1.33333px` plus 10-vertex polygon markers within 2px. Launch: the page title `CARS (:CarsNotation)` (top left, white on the background) makes opening parse it into `semantics`. `CarsApp/` does **not** use it: `cars.html` reads hardcoded ids from the script-free `cars-spin.svg` in an iframe.
@@ -127,7 +127,7 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 - Compiles to an `AnimationController` (`byEvent`, `cmdsByState`). Commands: `opacity stroke scale text wait anim`. Events: `click`, `click N`, `Ns`.
 - Launch: the page title (`Example: animating a stack (:AnimationNotation)`; anim-test's is a bare `(:AnimationNotation)`) makes opening parse it into `semantics`. Then `send(semantics, 'start')` (= `beginSlideshow`); click.
 
-**Apps**: `CheckersApp/index.html` + `app.js` and `CarsApp/cars.html` + `cars.js` are standalone Elm-style HTML pages. They read their SVG through `iframe.contentDocument`. The comment says "works over http://". Firefox's default file:// policy gives each file its own origin, so this probably returns null over file://, against hard requirement 5 **[inferred]**.
+**Apps**: `CheckersApp/index.html` + `app.js` and `CarsApp/cars.html` + `cars.js` are standalone Elm-style HTML pages. They read their SVG through `iframe.contentDocument`. The comment says "works over http://". Firefox's default file:// policy gives each file its own origin, so this probably returns null over file://, against hard requirement 5 **[inferred]**; in Playwright's Firefox it works (CLEANUP.md fire 7).
 
 ## 8. Which SVGs exercise what
 | File | Editor | Exercises | Notes |
@@ -145,7 +145,7 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 | empty-console | none | console sandbox; loads deleted `probe.js` | 404 for one script |
 | tmp, rect-controls-wiring-diagram, solid-physics-test-2-theory, CamilleNotations/Extra ideas | — | scratch / design notes | |
 | TomasNotations/checkers(-turkish)(-normalized), cars | PowerPoint | PowerpointVocab, BoardGame/Cars notations | §7 |
-| CheckersApp/checkers.svg, CarsApp/cars-spin.svg | PowerPoint | no scripts; iframe sources for the apps | |
+| CheckersApp/checkers.svg, CarsApp/cars-spin.svg | PowerPoint | no scripts; iframe sources for the apps: hand-made skins, sources in their own right (Decision 8) | |
 | Camille Description, Example stack, anim-test | Affinity / Mathcha | AffinityVocab, AnimationNotation | |
 
 ## 9. Orientation / shoelace sign convention
@@ -181,5 +181,6 @@ Playwright driving its own Firefox build over `file://`. It is dev-only: no SVG 
 - `specs/normalisation.spec.js` (stage 3): the whole `<svg>` tree after `init()`, one element per line, for one diagram per editor (Mathcha boxGraph-example, Affinity animating-a-stack, PowerPoint checkers), plus Mathcha magic-red-id-test for symmetric connectors and the magic-red step's effect on the tree, headed by counts of the canonical forms. A symmetric connector's ends are sorted, since their written order means nothing. Auto-ids show as `id=auto`, attributes are sorted, decimals rounded to 2 places, and values over 500 characters (except paragraph text) shortened to a fingerprint.
 - `specs/meta-notation.spec.js`: `DefaultMetaNotation` on checkers.svg (as plain titles that name no notation, then through a test notation with one rule and stand-in notations, with titles rewritten in the page to trigger each error), on its demo notational-dispatch.svg, and on a diagram with no titles: the results in parse order and the errors.
 - `specs/magic-red.spec.js`: for each magic-red demo, the names applied and where they landed (by appearance), the diagram errors, the code boxes in run order with each outcome, and the red elements left in the document.
-- `specs/generated.spec.js`: every `.jstalk.js` is listed in `compile-jstalk` and its committed `.js` is exactly the transpiler's output. Runs Perl, no browser.
+- `specs/generated.spec.js`: every `.jstalk.js` is listed in `compile-jstalk` and its committed `.js` is exactly the transpiler's output (runs Perl, no browser); and every derived file is what `npm run regenerate` would write from its source today, up to rounding of long decimals (PRINCIPLES.md Decision 8).
+- `derived.js`: the derived files (PRINCIPLES.md Decision 8), each with its source and how to make it from the opened source; currently the two `-normalized.svg` files. `regenerate.js` (`npm run regenerate`) rewrites them all.
 - `expected/`: hand-written or extracted expectations, as opposed to generated snapshots (currently Tomas's `testCheckers` strings).
