@@ -1101,7 +1101,7 @@ vtables.NotationGrammar = {
   ['BiGraphFrom:via:to:']: (self, fromRule, viaRule, toRule) => {
     const directedVia = (m) => {
       const v = send(m, 'applyRule:', viaRule);
-      send(m, 'pred:', !m.cursor.dict.matches('.connector-wrapper.is-symmetric'));
+      send(m, 'pred:', send(m.cursor.dict, 'isDirected'));
       return v;
     };
     const claimVia = (typeof viaRule === 'function')
@@ -1480,7 +1480,7 @@ vtables.MagicRedNotation = {
     // A probe belongs to the ID box at one of its ends; the other end is the far one.
     const isAt = (box, pt) => send(box, 'signedDistanceToPt:', pt) <= eps;
     for (const probe of probes) {
-      const ends = send(probe, 'ends');
+      const ends = send(probe, 'endpoints');
       const at = ends.map(pt => idBoxes.filter(ib => isAt(ib.box, pt)));
       if (at[0].length && at[1].length) {
         at[0].concat(at[1]).forEach(ib => ib.joins = probe);
@@ -1721,7 +1721,7 @@ vtables.HeadShaftArrow = {
     send(h, 'lookAlong:', send(s, 'outwardTangentAtTarget'));
   },
 
-  ['tangents']: (self) => {
+  ['outTangents']: (self) => {
     const h = send(self, 'apply:', 'head');
     send(self, 'not:', () => send(self, 'apply:', 'head'));
     const s = send(self, 'apply:', 'shaft');
@@ -1732,12 +1732,12 @@ vtables.HeadShaftArrow = {
   // arrow heads = head*   => every arrowhead, in no meaningful order
   ['heads']: (self) => send(self, 'many:', () => send(self, 'apply:', 'head')),
 
-  // The two ends of a connector with nothing to break its symmetry (PRINCIPLES
-  // Decision 4). The order of the pair is meaningless; never treat the first as
-  // an origin.
-  // arrow symmetricEnds = head:h1 head:h2 ~head  => ends at the tips, outs along the heads
-  //                     | ~head shaft:s          => the shaft's own two ends
-  ['symmetricEnds']: (self) => send(self, 'or:', [
+  // The two endpoints of a connector with nothing to break its symmetry
+  // (PRINCIPLES Decision 4), and the outward unit tangent at each. The order of
+  // the pair is meaningless; never treat the first as an origin.
+  // arrow symmetricEndpoints = head:h1 head:h2 ~head  => ends at the tips, outs along the heads
+  //                          | ~head shaft:s          => the shaft's own two ends
+  ['symmetricEndpoints']: (self) => send(self, 'or:', [
     () => {
       const h1 = send(self, 'apply:', 'head');
       const h2 = send(self, 'apply:', 'head');
@@ -1958,25 +1958,6 @@ vtables.AffinityArrowPath = {
 }
 
 vtables.MathchaVocab = {
-  /*
-  // 2. TEXT RECOGNITION — must SET dataset.string and add .is-paragraph
-  //    (+ .is-multiline). Everything downstream reads those, so each editor's
-  //    version only has to produce them from its own nesting shape.
-  ['parseTextElt:']: (self, g) => send(g, 'parseAsParagraph'),   // Mathcha: g/g/g/text
-
-  // 3. ARROWHEAD TEST — "is this path part of an arrow's head, not a shaft?"
-  ['isArrowhead:']: (self, elt) => elt.parentElement.tagName === 'g'
-                    && elt.parentElement.parentElement.classList.contains('arrow-line'),
-
-  // 4. CONNECTOR TEST — "is this an edge-ish element?"
-  ['isConnector:']: (self, elt) => elt.classList.contains('connection')
-                                && elt.classList.contains('real'),
-
-  // 5. ARROW GRAMMAR — which OmniMeta arrow notation reads this editor's arrows.
-  //    (Already built for all three editors — this is just the selector.)
-  ['arrowGrammar']: (self) => vtables.MathchaArrow,
-  */
-
   ['init']: () => {
     // Pre-process Mathcha SVG into a sane structure
     const diagramSvg = some('svg.role-diagram-draw-area');
@@ -2006,13 +1987,13 @@ vtables.MathchaVocab = {
       const heads = match(vtables.MathchaArrow, g, 'heads');
       if (heads.length === 1) { // Directed: the head breaks the symmetry
         const [originPt, targetPt] = match(vtables.MathchaArrow, g, 'endpoints');
-        const [originTangent, targetTangent] = match(vtables.MathchaArrow, g, 'tangents');
+        const [originTangent, targetTangent] = match(vtables.MathchaArrow, g, 'outTangents');
         g.dataset.originPt = legible(...originPt);
         g.dataset.targetPt = legible(...targetPt);
         g.dataset.originOut = legible(...originTangent);
         g.dataset.targetOut = legible(...targetTangent);
       } else { // No heads, or two: symmetric (PRINCIPLES Decision 4)
-        const sym = match(vtables.MathchaArrow, g, 'symmetricEnds');
+        const sym = match(vtables.MathchaArrow, g, 'symmetricEndpoints');
         if (!sym) throw ['Unrecognised Mathcha connector ('+heads.length+' heads):', g];
         g.classList.add('is-symmetric');
         g.dataset.endPts  = sym.ends.map(p => legible(...p)).join(' ');

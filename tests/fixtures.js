@@ -18,7 +18,7 @@ module.exports = [
   { file: 'containment-stress-test.svg', note: 'magic-red boxes, including retired class boxes (reported as errors)' },
   { file: 'magic-red-errors.svg', note: 'magic-red error cases, one box each, plus code boxes drawn in reverse reading order' },
   { file: 'notational-dispatch.svg', note: 'DefaultMetaNotation demo: (:Name)-titled boxes, some naming notations that do not exist yet (fire 2)' },
-  { file: 'solid-physics-test-2.svg', note: 'magic-red boxes; top code box fails reading arrows (fire 6)' },
+  { file: 'solid-physics-test-2.svg', note: 'magic-red boxes; code boxes run, but dragging fails until arrow editing exists (fire 6)' },
   { file: 'solid-physics-test.svg', note: 'no omnimeta.js (fire 13)' },
   { file: 'hole-carving-test.svg', note: 'no omnimeta.js (fire 13)' },
   { file: 'labelGraph-example.svg', note: 'no omnimeta.js (fire 13)' },

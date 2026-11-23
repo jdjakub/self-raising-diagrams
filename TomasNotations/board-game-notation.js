@@ -44,6 +44,8 @@ vtables.BoardGameNotation = {
   // BeforeAfter(b, a) = Named(Arrow)(Box(b), Box(a))
   ['Before:After:']: (self, b, a) => {
     const arrow = send(self, 'Named:', 'Arrow');
+    // A move goes from before to after, so it needs an arrow with one head.
+    send(self, 'pred:', send(arrow.inner, 'isDirected'));
     const [originPt, targetPt] = send(arrow.inner, 'endpoints');
     const [originBox, targetBox] = [send(self, 'boxAt:', originPt), send(self, 'boxAt:', targetPt)];
     send(self, 'pred:', originBox !== null && targetBox !== null);

@@ -22,7 +22,7 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
 - **What**: ID boxes (`#name`) and code boxes were steps 6–7 of `init()`, built on classic `EdgeDrivenGraphNotation`/`CodeExecutionNotation`. They looked for `.is-paragraph` and `.connection`, which no editor vocabulary produces any more (§4), so `init()` crashed on all four magic-red demos.
 - **Decided** (PRINCIPLES.md Decision 3): re-express both box kinds in OmniMeta. Containment or a red probe line names the target (probe wins); ambiguous or missing targets and clashing boxes are reported errors; a drawn name beats any undrawn id; code boxes always go through Sucrose (no shebang = plain JS) in reading order; both kinds are deleted after running, as setup scaffolding. A connector's name lands on the whole connector (`g.connector-wrapper`), not its shaft.
 - **Done**: `MagicRedNotation` (omnimeta.js) replaces the classic code, which is deleted. All four demos now finish `init()`; `tests/specs/magic-red.spec.js` reports the names, errors and code-box outcomes for each. A code box with no `//!` line runs as plain JS without calling Sucrose, so a diagram needn't load the Sucrose scripts unless its code uses them.
-- **Remaining**: the demos' own code still assumes names sit on arrow shafts: magic-red-id-test's code boxes (`a.parentElement`, `#bidi-arrow connections`) and solid-physics-test-2's top box (`#vec-delta targetPt`, `#bar endpoints`; fire 6). They need redrawing in Mathcha once fire 6 settles how code reads arrows; containment-stress-test's class boxes then move into a code box. `magic-red-errors.svg` covers each error case. See also fires 19 and 20.
+- **Remaining**: magic-red-id-test's code boxes still assume names sit on arrow shafts (`a.parentElement`, `#bidi-arrow connections`). Connectors don't answer `connections` (what their ends touch); whether they should is an open question, and the boxes need redrawing in Mathcha once it is settled. containment-stress-test's class boxes then move into a code box. solid-physics-test-2's top box needed no redrawing: since fire 6 it reads its arrows as drawn. `magic-red-errors.svg` covers each error case. See also fires 19 and 20.
 
 ### 20. Some red boxes should stay visible
 - **What**: Decision 3 treats every magic-red box as setup scaffolding and deletes it after `init()`. But in solid-physics-test-2 the physics code is worth keeping on screen while debugging, in space that is otherwise wasted. So some red boxes are meant to disappear and others to stay.
@@ -94,7 +94,7 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
   - `testCheckers` hardcoded auto ids; the harness already ports it with ids compared by order of appearance (done before this fire).
   - The normalised files are faithful: raw and `-normalized` give identical results, exported app code included **[confirmed]**.
 
-### 6. Arrows: reading and editing still assume raw Mathcha structure
+### 6. Arrows: reading and editing still assume raw Mathcha structure (**done**: reading)
 - **What**:
   - After normalisation, classic `path originPt`/`targetPt`/`isArrowhead`/ `isDirected` re-parse Mathcha's classes, which normalisation has removed. So `isDirected` is always false.
   - `vupd`, used by solid-physics-test-2 to move vector arrows, also needs the raw classes, so it is broken.
@@ -105,8 +105,9 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
   - Reading uses `connector-wrapper` data only.
   - Arrow editing is new work, deferred until after cleanup; solid-physics-test-2 goes on the known-broken list until then.
   - The commented protocol is deleted.
-- **Confidence**: medium.
-- **Decision**: JOEL (is arrow editing in scope now?).
+- **Decided** (2026-11-23; PRINCIPLES.md Decision 4): reading only; arrow editing is feature work after the fires. Every connector answers `isDirected`, `endpoints` (contract: if `c isDirected`, `c endpoints` is reliably `[c originPt, c targetPt]`; otherwise the order is arbitrary), `outTangents` (unit, pointing out of the connector, same order as `endpoints`), and `originPt`/`targetPt`, which refuse unless it is directed. `ends`, `endOuts` and `isSymmetric` are retired: one word per idea. The `is-symmetric` class and `data-end-pts`/`data-end-outs` attributes in the document are unchanged.
+- **Done**: connectors read only their canonical attributes. The classic shaft messages (`originPt`, `targetPt`, `isDirected`, `isArrowhead`) answer from the connector and its `.connector-head` marking, so `isDirected` is right again. The board-game move rule checks `isDirected` before reading a move's direction. The commented-out MathchaVocab protocol is deleted and the `EditorVocab` comment corrected. solid-physics-test-2's top code box now runs; dragging a shape still fails, because `vupd` edits raw Mathcha structure (marked broken in the code).
+- **Left for later**: arrow editing on the canonical form (moving an endpoint must update the drawn shaft and heads and the recorded endpoints together), which revives `vupd`, the physics demo's dragging and the drag handles; and whether connectors answer `connections` (fire 1).
 
 ### 7. HTML apps probably break hard requirement 5
 - **What**: `CheckersApp`/`CarsApp` read `iframe.contentDocument`. The code comment says "works over http://". Firefox's default `file://` policy gives each file its own origin, so this probably returns null **[inferred]**. In Playwright's Firefox both apps load over `file://` and the iframe is readable (checked 2026-11-19), but Playwright's build may set different preferences, so it still needs checking in Joel's Firefox.
@@ -194,7 +195,7 @@ One quick call per file:
 | `learnEditor` falls back to MathchaVocab for unknown documents, so `init()` on a page with no drawing (empty-console) throws **[confirmed]** | fail with a clear message, or do nothing, when no editor is recognised | high |
 
 ### 16. Misleading comments
-- `EditorVocab`: "in every notation's `_parent` chain". It isn't in any.
+- `EditorVocab`: "in every notation's `_parent` chain". It isn't in any. (**fixed** in fire 6)
 - `utils.js`: "CCW" means shoelace-positive, which is clockwise on screen. "Mathcha polygons may need reversing" is wrong (§9).
 - `clip_poly_by_half_plane`: "HACK" on a sign flip that is actually correct.
 - MathchaVocab comment: "must SET … `.is-paragraph`".
@@ -251,7 +252,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 
 **Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15, 16, 14 (after its plan), 13 (after fire 9's triage), 17, 22 (done).
 
-**Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6). Each port adds harness tests for the Mathcha demos it revives.
+**Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6, reading done; editing is feature work). Each port adds harness tests for the Mathcha demos it revives.
 
 **Phase 5: delete.** Remove the classic layer from main-engine and archive the legacy demos (9). Update ARCHITECTURE.md.
 

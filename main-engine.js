@@ -391,8 +391,9 @@ vtables.byTag['path'] = {
     connections.forEach(e => addSetAttr(e.dataset, 'connectors', myId))
     return connections;
   },
-  ['isArrowhead']: (self) => self.parentElement.tagName === 'g'
-    && self.parentElement.parentElement.classList.contains('arrow-line'), // Mathcha-specific
+  // Normalisation marks each head .connector-head: the path itself (Affinity),
+  // or the <g> around it (Mathcha).
+  ['isArrowhead']: (self) => self.matches('.connector-head, .connector-head > *'),
   // path bakeTransform: shift absolute-command points by the element's own
   // (already-simplified) pure translation. Relative-command points are deltas
   // from the pen position, so they must NOT be shifted — translating the
@@ -737,24 +738,33 @@ vtables.byTag['g'] = {
   ['string']: (self) => self.dataset.string,
   ['boundaryShape']: (self) => self.querySelector('.boundary-shape'),
   ['interior']: (self) => self.querySelector('.shape-interior'),
-  // [origin, target] of a directed connector (exactly one arrowhead).
-  // A symmetric connector (no heads, or two) has no origin or target, so this
-  // refuses rather than guessing (PRINCIPLES Decision 4); ask it for `ends`.
-  ['endpoints']: (self) => {
-    if (self.matches('.is-symmetric'))
-      throw ['Symmetric connector has no origin or target; use ends:', self];
-    return props(self.dataset, 'originPt', 'targetPt').map(atov);
+  // Connectors (PRINCIPLES Decision 4). Contract: if `c isDirected`, then
+  // `c endpoints` is reliably [c originPt, c targetPt]; otherwise its order is
+  // arbitrary and nothing may depend on it.
+  //
+  // Does this connector have exactly one arrowhead (so an origin and a target)?
+  // No heads, or two, means nothing breaks its symmetry.
+  ['isDirected']: (self) => self.matches('.connector-wrapper:not(.is-symmetric)'),
+  // Any connector's two endpoints: [origin, target] when it isDirected,
+  // otherwise in no meaningful order.
+  ['endpoints']: (self) => send(self, 'isDirected')
+    ? props(self.dataset, 'originPt', 'targetPt').map(atov)
+    : self.dataset.endPts.split(' ').map(atov),
+  // Unit tangents at the endpoints, each pointing out of the connector (away
+  // from its body), in the same order as `endpoints`.
+  ['outTangents']: (self) => send(self, 'isDirected')
+    ? props(self.dataset, 'originOut', 'targetOut').map(atov)
+    : self.dataset.endOuts.split(' ').map(atov),
+  // Where a directed connector starts and points to. A connector that isn't
+  // directed has neither, so these refuse rather than guess.
+  ['originPt']: (self) => {
+    if (!send(self, 'isDirected')) throw ['Connector has no origin: it is not directed', self];
+    return atov(self.dataset.originPt);
   },
-  // Is this a connector with nothing to break its symmetry (no heads, or two)?
-  ['isSymmetric']: (self) => self.matches('.connector-wrapper.is-symmetric'),
-  // Any connector's two ends. The order of the pair carries no meaning.
-  ['ends']: (self) => send(self, 'isSymmetric')
-    ? self.dataset.endPts.split(' ').map(atov)
-    : props(self.dataset, 'originPt', 'targetPt').map(atov),
-  // The outward direction at each end, in the same order as `ends`.
-  ['endOuts']: (self) => send(self, 'isSymmetric')
-    ? self.dataset.endOuts.split(' ').map(atov)
-    : props(self.dataset, 'originOut', 'targetOut').map(atov),
+  ['targetPt']: (self) => {
+    if (!send(self, 'isDirected')) throw ['Connector has no target: it is not directed', self];
+    return atov(self.dataset.targetPt);
+  },
   ['lineSegments']: needsSuper((supr, self) => {
     if (self.matches('.connector-wrapper'))
       return send(self.querySelector('.connector-shaft'), 'lineSegments');
@@ -769,8 +779,8 @@ vtables.byTag['g'] = {
   ['isIncidentOn:']: (self, other) => {
     if (!self.matches('.connector-wrapper')) throw 'Not a connector';
     // Symmetric in the two ends, so it works for both kinds of connector
-    const ends = send(self, 'ends');
-    const outs = send(self, 'endOuts');
+    const ends = send(self, 'endpoints');
+    const outs = send(self, 'outTangents');
     return ends.some((pt, i) => vdot(vsub(send(other, 'closestPtToPt:', pt), pt), outs[i]) > 0);
   },
 }
@@ -886,16 +896,29 @@ vtables.byTag['path']['origin'] = (self) => {
   return byId(self.dataset.origin);
 }
 
-vtables.byTag['path']['isDirected'] = (self) => send(self, 'targetPt') !== null;
+// Classic layer: a connector's shaft answers for its connector (the
+// g.connector-wrapper around it), with null where the connector has no
+// direction, as the classic callers above expect. A path outside any connector
+// has no direction either.
+const connectorOf = (path) => path.parentElement?.matches('g.connector-wrapper')
+  ? path.parentElement : null;
+
+vtables.byTag['path']['isDirected'] = (self) => {
+  const c = connectorOf(self);
+  return c !== null && send(c, 'isDirected');
+};
 
 vtables.byTag['path']['originPt'] = (self) =>
-  match(vtables.MathchaArrow, send(self, 'localRoot'), 'originPt');
+  send(self, 'isDirected') ? send(connectorOf(self), 'originPt') : null;
 
-vtables.byTag['path']['targetPt'] = (self) => 
-  match(vtables.MathchaArrow, send(self, 'localRoot'), 'targetPt');
+vtables.byTag['path']['targetPt'] = (self) =>
+  send(self, 'isDirected') ? send(connectorOf(self), 'targetPt') : null;
 
 // Update a named visual vector arrow, or init if applicable.
-// Mathcha-dependent
+// BROKEN (CLEANUP.md fire 6): this edits the raw Mathcha structure, which
+// normalisation removes, so it fails on every loaded diagram. It also leaves
+// the connector's recorded endpoints stale (PRINCIPLES Decision 6). Kept until
+// arrow editing is built on the canonical form.
 // Drawn names land on the whole connector (g.connector-wrapper); an id on the
 // shaft alone (older documents) still works.
 vupd = (name, value, origin, prototypeId) => {
@@ -1398,9 +1421,10 @@ vtables['TextGraph'] = {
 };
 
 // ── Editor vocabulary ────────────────────────────────────────────────────────
-// EditorVocab is a placeholder in every notation's _parent chain; init() wires
-// its _parent to the concrete vocab once the editor is known. One mutation,
-// no notation duplication, no ambient global reads.
+// EditorVocab stands for the vocabulary of the editor the SVG came from.
+// learnEditor() points its _parent at the concrete vocab once the editor is
+// known; initDocument() normalises the document through it. Notations don't
+// see it: everything after normalisation reads only the canonical form.
 vtables.EditorVocab = { _parent: null };   // set by init(): MathchaVocab | AffinityVocab | ...
 
 function learnEditor() {

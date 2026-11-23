@@ -9,7 +9,7 @@
 ## diagram errors
 ## warnings
 ## code boxes, in run order
-  "//! {[ SweetTalk ]} |[ Descartes ]|" -> connector 530,420 -> 463.79,420  didn't understand:  targetPt targetPt
+  "//! {[ SweetTalk ]} |[ Descartes ]|" -> ok
   "//! {[ SweetTalk ]} |[ Descartes ]|" -> ok
 ## red elements left
   connector 340,540 -> 380,540
