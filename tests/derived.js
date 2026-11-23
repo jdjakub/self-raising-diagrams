@@ -10,9 +10,20 @@ const { inPage } = require('./lib');
 /** The whole document after opening, i.e. after init() normalised it. */
 const normalisedDocument = (page) => inPage(page, () => new XMLSerializer().serializeToString(document));
 
+/** CheckersApp's rules: what the diagram's `exportJSForApp` returns, loaded by index.html via <script src>. */
+const checkersAppRules = (from) => async (page) =>
+  '// GENERATED from ' + from + ' by `cd tests && npm run regenerate`'
+  + " (send(semantics, 'exportJSForApp')).\n"
+  + '// Do not edit: change the diagram and regenerate (PRINCIPLES.md Decision 8).\n\n'
+  + await inPage(page, () => send(semantics, 'exportJSForApp')) + '\n';
+
 module.exports = [
   { out: 'TomasNotations/checkers-normalized.svg', from: 'TomasNotations/checkers.svg', make: normalisedDocument },
   { out: 'TomasNotations/checkers-turkish-normalized.svg', from: 'TomasNotations/checkers-turkish.svg', make: normalisedDocument },
+  { out: 'TomasNotations/CheckersApp/rules-checkers.js', from: 'TomasNotations/checkers.svg',
+    make: checkersAppRules('TomasNotations/checkers.svg') },
+  { out: 'TomasNotations/CheckersApp/rules-checkers-turkish.js', from: 'TomasNotations/checkers-turkish.svg',
+    make: checkersAppRules('TomasNotations/checkers-turkish.svg') },
 ];
 
 /**

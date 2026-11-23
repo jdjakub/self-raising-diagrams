@@ -49,7 +49,7 @@ Augmented Diagrams / Vector Vision Engine (VVE): SVG diagrams drawn in ordinary 
 ## Testing
 Regression harness in `tests/` (Playwright + Firefox over `file://`; dev-only, nothing at runtime depends on it). Web standards are the ground truth, not a particular browser (PRINCIPLES.md Decisions 2).
 - Run: `cd tests && npm test`. It compares each fixture's results with the snapshots committed in `tests/snapshots/`.
-- Derived files (PRINCIPLES.md Decision 8; listed in `tests/derived.js`, currently the `-normalized.svg` files) are never edited by hand. After editing a source diagram, run `npm run regenerate`, then show Joel the diff and let him approve it, as for snapshots.
+- Derived files (PRINCIPLES.md Decision 8; listed in `tests/derived.js`, currently the `-normalized.svg` files and CheckersApp's rules files) are never edited by hand. After editing a source diagram, run `npm run regenerate`, then show Joel the diff and let him approve it, as for snapshots.
 - After an intended change: `npm run update-snapshots`, then show Joel the snapshot diff in behavioural terms and let him approve it before committing. Never update snapshots just to make a failure go away.
 - Fixtures are listed in `tests/fixtures.js`. A snapshot records what currently happens, including known failures, so fixing a broken fixture shows up as a snapshot change.
 - Needs Node 20 or newer, installed via nvm. The system Node (18) is too old. If `node --version` shows 18 in your shell, prefix commands with `. ~/.nvm/nvm.sh && nvm use default &&`.
