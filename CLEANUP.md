@@ -114,16 +114,6 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
 - **Decided** (PRINCIPLES.md Decision 9, 2026-11-25): the apps are an accepted exception. Joel runs them from a local web server. They are a stopgap, interpreters for a diagram's output; a checkers app should eventually be a self-raising diagram. What requirement 5 protects is that the SVGs run their notation code without a server, and that is unaffected.
 - **Done**: the exception is recorded in AGENTS.md (requirement 5), PRINCIPLES.md, ARCHITECTURE.md and the apps' code comments. No code changed.
 
-### 8. Notations keep global, mutable state
-- **What**:
-  - `BoardGameNotation` installs `boardPieces`/`boardZones` closures on the *shared* vtable during a parse, which breaks OmniMeta's stateless-grammar rule.
-  - Results go to `window.semantics`.
-  - The pipeline uses globals: `everything`, `nextId`, `idSetterGraph`, `codeExec`, `metaNotation`, `tool`.
-  - For pre-normalised files `everything` stays empty, which breaks anything that reads it.
-- **Prediction**: a per-parse child vtable (`_parent: BoardGameNotation`) carries the legend and zones. That means letting `lend:` pass grammar parameters on, which the code comment already plans. Pipeline globals become a returned result.
-- **Confidence**: medium.
-- **Decision**: JOEL (a small architectural change), then agent.
-
 ### 9. Legacy demos: which ideas are still alive?
 One quick call per file:
 
@@ -152,6 +142,14 @@ One quick call per file:
 - **Prediction**: replace it with a short public README: what VVE is, how to open a demo, and links to PRINCIPLES/ARCHITECTURE.
 - **Confidence**: high.
 - **Decision**: JOEL (it's the public face), then agent.
+
+### 8. Notations keep global, mutable state (**deferred**: Decision 10)
+- **What it was**: `BoardGameNotation` installs `boardPieces`/`boardZones` closures on the *shared* vtable during a parse, which breaks OmniMeta's stateless-grammar rule; and the pipeline keeps global state.
+- **Checked** (2026-11-25): with one parse per load, the shared-vtable closures give correct results. A refresh reloads every script, so the vtable starts clean; within a load the legend is written once, before anything reads it, and nothing reads it after the parse (`exportJSForApp` included). The pipeline globals turned out smaller than listed: `idSetterGraph`, `codeExec` and `metaNotation` no longer exist; `semantics` (and `magicRed`) are console handles, by Decision 5; `everything` and `tool` are read only by the classic layer and go with it (phase 5).
+- **Decided** (PRINCIPLES.md Decision 10, 2026-11-25): each load parses once and notations may rely on it, so this isn't burning. Nothing changed in code.
+- **Reopen when** parsing more than once in a load becomes a use case (a self-raising diagram re-parsing itself as it is edited, two board games in one diagram, re-parsing a region from the console). Then:
+  - The legend and zones move off the shared vtable. Options drafted: (A) a private child vtable per parse, which the rules and lends already pick up through `self.vtable`, so only BoardGameNotation and DefaultMetaNotation's `fromRegion:` change; (B) a parse context that `lend:` passes on, as the comment in OmniMeta plans (more general, changes OmniMeta's core). Leaning A, moving to B when a second need appears.
+  - `nextId` restarts at 1 when an already normalised file opens, and classic `domNode id` doesn't skip ids already taken (MagicRedSetup's `applyNames` does). That only matters once something gives elements new auto ids after load.
 
 ---
 
@@ -225,6 +223,12 @@ One quick call per file:
 - **Decision**: *agent*, once approved.
 - **Done**: the bug was in `all()` (utils.js), which now leaves out everything inside `<defs>`; nearly every use already meant drawn elements. So every vocabulary's `init` and `seedElements` skip resources, the clip rect stays in its clip path, and `<defs>` stays (cars keeps its background; PowerpointVocab reaches it with `querySelector`). Both checkers `-normalized` files are regenerated.
 
+### 24. A legend that fails to parse gives an unhelpful error
+- **What**: if a board-game diagram's `BoardLegend` region fails to parse, it is skipped, and the move rules then crash with "doesn't understand `boardPieces`" (likewise `BoardState` and `boardZones`) instead of saying the legend or board state is the problem.
+- **Prediction**: report the missing legend or board state as a diagram error naming the region, and skip the regions that need it.
+- **Confidence**: high.
+- **Decision**: *agent*, once approved.
+
 ---
 
 ## Order of work
@@ -247,9 +251,9 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 4. **Generated-file check** (**done**; `specs/generated.spec.js`): every `.jstalk.js` is listed in `compile-jstalk`, and its committed `.js` matches the transpiler's output.
 5. One command (**done**): `cd tests && npm test`, documented in AGENTS.md "Testing".
 
-**Phase 2: your decisions, hottest first.** Fires 1–5, then 6–8, one per sitting. For each, I'd draft two or three concrete options with consequences, so you only have to choose. Each choice is recorded under "Decisions" in PRINCIPLES.md.
+**Phase 2: your decisions, hottest first.** Fires 1–5, then 6–8 (8 deferred by Decision 10), one per sitting. For each, I'd draft two or three concrete options with consequences, so you only have to choose. Each choice is recorded under "Decisions" in PRINCIPLES.md.
 
-**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15, 16, 14 (after its plan), 13 (after fire 9's triage), 17, 22 (done).
+**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15, 16, 14 (after its plan), 13 (after fire 9's triage), 17, 22 (done), 24.
 
 **Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6, reading done; editing is feature work). Each port adds harness tests for the Mathcha demos it revives.
 

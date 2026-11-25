@@ -1451,8 +1451,9 @@ everything = {};
 // Bring the diagram up: normalise the document (unless it already is), apply
 // the magic-red setup boxes, then read the diagram with its notation into the
 // console global `semantics` (PRINCIPLES Decision 5). Opening the SVG runs this
-// automatically (omnimeta.js); running it again by hand does the same. Nothing
-// runs until you send `send(semantics, 'start')`.
+// automatically (omnimeta.js), once per load (PRINCIPLES Decision 10): running
+// it again in the same page is not supported. Nothing runs until you send
+// `send(semantics, 'start')`.
 function init() {
   const count = initDocument();
   parseDiagram(); // last, even when the file was already normalised

@@ -12,6 +12,8 @@ vtables.BoardGameNotation = {
             ...ordered.filter(r => r.name !== 'BoardLegend' && r.name !== 'BoardState')];
   }),
 
+  // The legend and board state are kept on the shared vtable, which is safe only
+  // because each load parses once (PRINCIPLES Decision 10; CLEANUP fire 8).
   ['parseRegion:']: needsSuper((supr, self, r) => {
     const result = supr('parseRegion:', r);
     if (result === undefined) return undefined;
