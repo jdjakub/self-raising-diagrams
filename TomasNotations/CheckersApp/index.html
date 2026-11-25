@@ -8,7 +8,8 @@
     body { margin: 0; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px; background: #f4f4f5; }
     #app { border: 1px solid #d4d4d8; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding:50px }
     /* Embedded reference: the source SVG defining checkers rules/visuals.
-       Linked as a standalone file (works over http://); its inner SVG DOM is
+       Linked as a standalone file (needs a local web server: Firefox blocks this
+       read over file://, an accepted exception, PRINCIPLES.md Decision 9); its inner SVG DOM is
        reachable via document.getElementById('rules-source').contentDocument. */
     #rules-source-wrap { width: 100%; max-width: 90vw; padding-top: 16px; }
     #rules-source-wrap h2 { font-size: 14px; font-weight: 600; color: #52525b; margin: 0 0 8px; }

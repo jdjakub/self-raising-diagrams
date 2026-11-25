@@ -1,4 +1,6 @@
-// The HTML apps, opened over file:// as a person would (hard requirement 5).
+// The HTML apps, opened over file://. People run them from a local web server, since
+// Firefox blocks their iframe read over file:// (PRINCIPLES.md Decision 9); Playwright's
+// Firefox relaxes that policy, so here they load anyway.
 // CheckersApp draws its pieces from the skin (CheckersApp/checkers.svg, in an iframe)
 // and plays by the rules in the generated file its <script src> names
 // (PRINCIPLES.md Decision 8), so this fails if either link breaks.

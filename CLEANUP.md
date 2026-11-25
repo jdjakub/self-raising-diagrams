@@ -109,11 +109,10 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
 - **Done**: connectors read only their canonical attributes. The classic shaft messages (`originPt`, `targetPt`, `isDirected`, `isArrowhead`) answer from the connector and its `.connector-head` marking, so `isDirected` is right again. The board-game move rule checks `isDirected` before reading a move's direction. The commented-out MathchaVocab protocol is deleted and the `EditorVocab` comment corrected. solid-physics-test-2's top code box now runs; dragging a shape still fails, because `vupd` edits raw Mathcha structure (marked broken in the code).
 - **Left for later**: arrow editing on the canonical form (moving an endpoint must update the drawn shaft and heads and the recorded endpoints together), which revives `vupd`, the physics demo's dragging and the drag handles; and whether connectors answer `connections` (fire 1).
 
-### 7. HTML apps probably break hard requirement 5
-- **What**: `CheckersApp`/`CarsApp` read `iframe.contentDocument`. The code comment says "works over http://". Firefox's default `file://` policy gives each file its own origin, so this probably returns null **[inferred]**. In Playwright's Firefox both apps load over `file://` and the iframe is readable (checked 2026-11-19), but Playwright's build may set different preferences, so it still needs checking in Joel's Firefox.
-- **Prediction**: apps are in scope for requirement 5. Fire 5 kept the skins as iframe sources (Decision 8), so the iframe stays; if it fails over `file://`, the skins' shapes would need another route into the app.
-- **Confidence**: medium.
-- **Decision**: JOEL. Verify first.
+### 7. HTML apps break hard requirement 5 (**done**)
+- **What it was**: `CheckersApp`/`CarsApp` read `iframe.contentDocument`, which Firefox's default `file://` policy blocks (each local file is its own origin). The harness couldn't tell: Playwright's Firefox sets `security.fileuri.strict_origin_policy` to false, so both apps load there over `file://`.
+- **Decided** (PRINCIPLES.md Decision 9, 2026-11-25): the apps are an accepted exception. Joel runs them from a local web server. They are a stopgap, interpreters for a diagram's output; a checkers app should eventually be a self-raising diagram. What requirement 5 protects is that the SVGs run their notation code without a server, and that is unaffected.
+- **Done**: the exception is recorded in AGENTS.md (requirement 5), PRINCIPLES.md, ARCHITECTURE.md and the apps' code comments. No code changed.
 
 ### 8. Notations keep global, mutable state
 - **What**:

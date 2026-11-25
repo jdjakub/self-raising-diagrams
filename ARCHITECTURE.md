@@ -127,7 +127,7 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 - Compiles to an `AnimationController` (`byEvent`, `cmdsByState`). Commands: `opacity stroke scale text wait anim`. Events: `click`, `click N`, `Ns`.
 - Launch: the page title (`Example: animating a stack (:AnimationNotation)`; anim-test's is a bare `(:AnimationNotation)`) makes opening parse it into `semantics`. Then `send(semantics, 'start')` (= `beginSlideshow`); click.
 
-**Apps**: `CheckersApp/index.html` + `app.js` and `CarsApp/cars.html` + `cars.js` are standalone Elm-style HTML pages. They read their SVG (a hand-made skin, Decision 8) through `iframe.contentDocument`; CheckersApp's rules come from a generated file (§7). The comment says "works over http://". Firefox's default file:// policy gives each file its own origin, so this probably returns null over file://, against hard requirement 5 **[inferred]**; in Playwright's Firefox it works (CLEANUP.md fire 7).
+**Apps**: `CheckersApp/index.html` + `app.js` and `CarsApp/cars.html` + `cars.js` are standalone Elm-style HTML pages. They read their SVG (a hand-made skin, Decision 8) through `iframe.contentDocument`; CheckersApp's rules come from a generated file (§7). Firefox's default file:// policy gives each file its own origin, so that read fails over file://; the apps are run from a local web server, an accepted exception to hard requirement 5 (PRINCIPLES.md Decision 9). Playwright's Firefox relaxes that policy, so the harness opens them over file:// regardless.
 
 ## 8. Which SVGs exercise what
 | File | Editor | Exercises | Notes |
