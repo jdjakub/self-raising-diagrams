@@ -34,10 +34,5 @@
     "defined": true,
     "semantics": "undefined"
   },
-  "events": [
-    {
-      "kind": "pageerror",
-      "message": "can't access property \"nextElementSibling\", diagramSvg is null"
-    }
-  ]
+  "events": []
 }

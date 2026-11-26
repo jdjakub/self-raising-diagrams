@@ -1379,7 +1379,7 @@ vtables.BoxGraphOM = {
   // Box = <rect>
   ['Box']: (self) => {
     const elt = self.cursor.dict;
-    ⟦self pred: elt.tagName === 'rect' && elt.style.stroke === 'rgb(0, 0, 0)'⟧; // TEMP black only
+    ⟦self pred: elt.tagName === 'rect' && elt.style.stroke === 'rgb(0, 0, 0)'⟧; // only black rects are boxes (Decision 7), so only they compete for names
     return elt;
   },
 

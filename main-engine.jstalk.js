@@ -727,7 +727,7 @@ vtables.byTag['g'] = {
   },
   ['encloses:']: needsSuper((supr, self, other) =>
     self.classList.contains('text-wrapper') ? ⟦super encloses: other⟧
-    : self.firstChild && ⟦self.firstChild encloses: other⟧ // Assumes wrapped shape
+    : self.firstElementChild && ⟦self.firstElementChild encloses: other⟧ // Assumes wrapped shape
   ),
   ['specialize']: (self) => {
     let anySpecialized = false;
@@ -1429,6 +1429,9 @@ vtables['TextGraph'] = {
 // see it: everything after normalisation reads only the canonical form.
 vtables.EditorVocab = { _parent: null };   // set by init(): MathchaVocab | AffinityVocab | ...
 
+// Work out which editor drew this page and point EditorVocab at its
+// vocabulary. Answers false, leaving EditorVocab unset, when the page isn't a
+// drawing from an editor we know (e.g. empty-console, a console sandbox).
 function learnEditor() {
   let editor = svg_parent.dataset.exportedFrom;
   if (typeof editor === 'string') editor = editor.toLowerCase();
@@ -1443,7 +1446,8 @@ function learnEditor() {
     ['mathcha']: vtables.MathchaVocab,
     ['affinity designer']: vtables.AffinityVocab,
     ['powerpoint']: vtables.PowerpointVocab,
-  }[editor] || vtables.MathchaVocab;
+  }[editor] || null;
+  return vtables.EditorVocab._parent !== null;
 }
 
 everything = {};
@@ -1453,21 +1457,32 @@ everything = {};
 // console global `semantics` (PRINCIPLES Decision 5). Opening the SVG runs this
 // automatically (omnimeta.js), once per load (PRINCIPLES Decision 10): running
 // it again in the same page is not supported. Nothing runs until you send
-// `send(semantics, 'start')`.
+// `send(semantics, 'start')`. A page that isn't a drawing from a known editor
+// is left alone, with a note in the console.
 function init() {
+  if (!svg_parent.dataset.normalized && !learnEditor()) {
+    log("init: this page isn't a drawing from a known editor (Mathcha, Affinity Designer, PowerPoint), so nothing was normalised or parsed");
+    return null;
+  }
   const count = initDocument();
   parseDiagram(); // last, even when the file was already normalised
   return count;
 }
 
+// The empty <g id="nil"> that classic code (nilElem) uses for "no shape".
+// Kept in the document, once: a normalised file already has it.
+function ensureNil() {
+  nilElem = byId('nil') || svgel('g', {id: 'nil'});
+}
+
 // init() up to the parse. Returns the number of elements it normalised, or
 // null when the file was already normalised (then it does nothing else).
+// Unless the file is already normalised, learnEditor() must have recognised
+// the editor first (init() sees to it).
 function initDocument() {
-  // First, ensure "nil" exists
-  nilElem = svgel('g', {id: 'nil'});
+  if (svg_parent.dataset.normalized) { ensureNil(); return null; }
 
-  // Second, establish which editor's XML conventions we're working from.
-  learnEditor();
+  // The XML conventions of the editor learnEditor() recognised.
   const vocab = { vtable: vtables.EditorVocab };
 
   // Next, we must normalise the document. That means:
@@ -1497,10 +1512,9 @@ function initDocument() {
   //      </g>
   //
   
-  if (svg_parent.dataset.normalized) return null;
-
   ⟦vocab init⟧; // Normalize shapes/connectors/text exported under different editors' encodings
   svg_parent.dataset.normalized = true;
+  ensureNil(); // after the vocab, whose tidying deletes empty <g>s
 
   // First, gather all exported shapes and text.
   let elems = ⟦vocab seedElements⟧;

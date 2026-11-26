@@ -9,7 +9,7 @@
   text-wrapper: 41
 
 ## elements by tag
-  g: 78
+  g: 79
   line: 17
   path: 1
   polygon: 16
@@ -197,3 +197,4 @@
     <text style="font-family:'HelveticaNeue-Bold', 'Helvetica Neue';font-weight:700;font-size:24px;" x="244.96px" y="443.67px"> "pop"
   <g class="text-wrapper" data-string="push 4" id=auto>
     <text style="font-family:'HelveticaNeue-Bold', 'Helvetica Neue';font-weight:700;font-size:24px;" x="244.96px" y="481.46px"> "push 4"
+  <g id="nil">

@@ -178,18 +178,18 @@ One quick call per file. **Decided** by Joel, 2026-11-26:
 - **Confidence**: high.
 - **Note**: this touches a hard requirement, so it gets a plan first.
 
-### 15. Dead or broken code
+### 15. Dead or broken code (**done**)
 
 | Item | Prediction | Conf. |
 |---|---|---|
-| `BoxGraphOM Box` "TEMP black only" | Decision 7 makes this a real grammar statement: only black rects are boxes, so only they compete for names. Keep or widen it when BoxGraphOM is next used | medium |
-| `VertexGrammar` (unused) | keep: issues.txt plans rect recognition with it | medium |
-| `TextGraph asJS`, `BoxGraph asJSOG` (classic; `ActiveButton` deleted in fire 2) | port or drop with the retirement | medium |
-| untracked, gitignored `svgEdit-old.js`, `geometry.js` | local only; you may delete | high |
-| `CarsNotation` finds no cars on cars.svg: each car's wheels are a circle *and* an ellipse (drawn slightly unequal), but the rule wants two circles. Roads now measure distance along the curve (not its bounding box), so they claim the markers along them, but where the two routes run within 2px the first road also claims the other road's markers **[confirmed]** | it's unfinished ("try cars"); ask Tomas before touching it | medium |
-| `g encloses:` uses `firstChild`, which can be a whitespace text node with no vtable; `init()` on tmp.svg threw `resolverParent is undefined` **[confirmed]**; tmp.svg was deleted in fire 9, so the fix needs a fresh test (a shape whose `<g>` starts with whitespace) | use `firstElementChild` | high |
-| The Mathcha and Affinity importers delete "useless empty `<g>`s", including the `<g id="nil">` placeholder `init()` has just created; PowerPoint keeps it **[confirmed]** | create the placeholder after the importer runs, or exempt it | high |
-| `learnEditor` falls back to MathchaVocab for unknown documents, so `init()` on a page with no drawing (empty-console, a console sandbox not meant to parse) throws **[confirmed]** | fail with a clear message, or do nothing, when no editor is recognised | high |
+| `BoxGraphOM Box` "TEMP black only" | Decision 7 makes this a real grammar statement: only black rects are boxes, so only they compete for names. Keep or widen it when BoxGraphOM is next used. **Done**: the comment now says so | medium |
+| `VertexGrammar` (unused) | keep: issues.txt plans rect recognition with it. **Kept** | medium |
+| `TextGraph asJS`, `BoxGraph asJSOG` (classic; `ActiveButton` deleted in fire 2) | port or drop with the retirement. **Left** for phase 5 | medium |
+| untracked, gitignored `svgEdit-old.js`, `geometry.js` | local only; you may delete. **Left** to Joel | high |
+| `CarsNotation` finds no cars on cars.svg: each car's wheels are a circle *and* an ellipse (drawn slightly unequal), but the rule wants two circles. Roads now measure distance along the curve (not its bounding box), so they claim the markers along them, but where the two routes run within 2px the first road also claims the other road's markers **[confirmed]** | it's unfinished ("try cars"); ask Tomas before touching it. **Left** for Tomas | medium |
+| `g encloses:` uses `firstChild`, which can be a whitespace text node with no vtable; `init()` on tmp.svg threw `resolverParent is undefined` **[confirmed]**; tmp.svg was deleted in fire 9, so the fix needs a fresh test (a shape whose `<g>` starts with whitespace) | use `firstElementChild`. **Done**, with a test in `specs/engine.spec.js` | high |
+| The Mathcha and Affinity importers delete "useless empty `<g>`s", including the `<g id="nil">` placeholder `init()` has just created; PowerPoint keeps it **[confirmed]**. Also found: reopening a normalised file added a second `nil` | create the placeholder after the importer runs, or exempt it. **Done**: created after the importer, and only if missing (tested in `specs/engine.spec.js`) | high |
+| `learnEditor` falls back to MathchaVocab for unknown documents, so `init()` on a page with no drawing (empty-console, a console sandbox not meant to parse) throws **[confirmed]** | fail with a clear message, or do nothing, when no editor is recognised. **Done**: `init()` logs a note and leaves the page alone | high |
 
 ### 16. Misleading comments
 - `EditorVocab`: "in every notation's `_parent` chain". It isn't in any. (**fixed** in fire 6)
@@ -253,7 +253,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 
 **Phase 2: your decisions, hottest first.** Fires 1–5, then 6–8 (8 deferred by Decision 10), one per sitting. For each, I'd draft two or three concrete options with consequences, so you only have to choose. Each choice is recorded under "Decisions" in PRINCIPLES.md.
 
-**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15, 16, 14 (after its plan), 13 (fire 9's triage done), 17, 22 (done), 24.
+**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15 (done), 16, 14 (after its plan), 13 (fire 9's triage done), 17, 22 (done), 24.
 
 **Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6, reading done; editing is feature work). Each port adds harness tests for the Mathcha demos it revives.
 

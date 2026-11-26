@@ -44,8 +44,8 @@ The tag chain is the "maximal specialisation" ladder: each `specialize` returns 
 Only `init()` uses `EditorVocab`, via `{vtable: EditorVocab}`; notations never see it, since everything after normalisation reads only the canonical form.
 
 ## 4. Pipeline: `init()` (main-engine, end of file; runs on open)
-1. Create `nilElem` (`<g id="nil">`). `learnEditor()` picks the editor from `data-exported-from`, or by guessing: `svg.role-diagram-draw-area` means Mathcha; the `serif` namespace means Affinity; `<defs>` means PowerPoint. It then points `EditorVocab._parent` at that vocabulary.
-2. If `svg[data-normalized]` is set, stop (the file was already normalised).
+1. Unless the file is already normalised, `learnEditor()` picks the editor from `data-exported-from`, or by guessing: `svg.role-diagram-draw-area` means Mathcha; the `serif` namespace means Affinity; `<defs>` means PowerPoint. It then points `EditorVocab._parent` at that vocabulary. If no editor is recognised (e.g. `empty-console.svg`, a console sandbox with no drawing), `init()` logs a note and stops: nothing is normalised or parsed.
+2. If `svg[data-normalized]` is set, stop (the file was already normalised). Either way, `ensureNil()` makes sure the document has exactly one empty `<g id="nil">` (`nilElem`, the classic layer's "no shape"); for a fresh file this happens just after the vocab `init` below, whose tidying deletes empty groups.
 3. **Vocab `init`** (omnimeta.js) rewrites the editor's XML into canonical forms:
    - Closed: `g.boundary-wrapper > (.boundary-shape, g.shape-interior)`
    - Open, directed (exactly one arrowhead): `g.connector-wrapper[data-origin-pt, data-target-pt, data-origin-out, data-target-out] > (.connector-shaft, .connector-head)`
