@@ -503,12 +503,14 @@ function closestPointOnPath(path, [px,py], coarseSamples = 50, refinements = 10)
 }
 
 // Clip polygon `subject` against the half-plane defined by the directed edge
-// from `edgeA` to `edgeB`.  Points on or to the left of (edgeA→edgeB) are
-// considered "inside".  Returns the clipped polygon (possibly empty).
+// from `edgeA` to `edgeB`.  Points where cross(edge, pt − edgeA) ≥ 0 are
+// "inside": with SVG's y axis pointing down, that is the RIGHT of the edge as
+// seen on screen, i.e. the interior side of a screen-clockwise polygon
+// (ARCHITECTURE.md §9).  Returns the clipped polygon (possibly empty).
 function clip_poly_by_half_plane(subject, edgeA, edgeB) {
   if (subject.length === 0) return [];
 
-  // Signed "which side" test.  Positive ⟹ left of / on the directed edge.
+  // Signed "which side" test.  ≥ 0 ⟹ inside (on-screen right of, or on, the edge).
   const side = (pt) => {
     const [ex, ey] = vsub(edgeB, edgeA);   // edge direction
     const [px, py] = vsub(pt,    edgeA);   // pt relative to edge start
@@ -519,8 +521,9 @@ function clip_poly_by_half_plane(subject, edgeA, edgeB) {
   const intersect = (a, b) => {
     const [dx, dy] = vsub(b, a);
     const [ex, ey] = vsub(edgeB, edgeA);
-    let denom = ex * dy - ey * dx;
-    denom = -denom; // HACK! Empirically needed to work ... what's wrong...
+    // a + t·d lies on the line when cross(e, a + t·d − edgeA) = 0, so
+    // t = −cross(e, a − edgeA) / cross(e, d).  The minus sign goes on denom.
+    const denom = -(ex * dy - ey * dx);
     // Parallel lines — caller guarantees this won't be reached when denom ≈ 0
     const t = (ex * (a[1] - edgeA[1]) - ey * (a[0] - edgeA[0])) / denom;
     return vadd(a, vmul(t, [dx, dy]));
@@ -551,9 +554,9 @@ function clip_poly_by_half_plane(subject, edgeA, edgeB) {
 
 // Return the intersection polygon of two convex polygons, or null if they
 // do not overlap.  Both polygons must be given as arrays of [x, y] vertices
-// in *counter-clockwise* order (the standard mathematical convention).
-// (Mathcha exports clockwise polygons, so callers may need to reverse first —
-//  see convex_poly_verts_ccw below.)
+// in *clockwise order as seen on screen* (positive shoelace sum, since SVG's
+// y axis points down; ARCHITECTURE.md §9).  Pass arbitrary input through
+// convex_poly_verts_screen_cw first.
 //
 // Algorithm: Sutherland-Hodgman.  Clip the subject polygon successively
 // against each directed edge of the clip polygon.  Each edge defines a
@@ -572,12 +575,11 @@ function convex_polys_intersection(polyA, polyB) {
   return clipped.length === 0 ? null : clipped;
 }
 
-// Helper: ensure a polygon's vertices are in CCW order.
-// Pass the result to convex_polys_intersection when your source (e.g. Mathcha)
-// gives CW vertices.
-function convex_poly_verts_ccw(verts) {
-  // Compute the signed area via the shoelace formula.
-  // Positive ⟹ already CCW; negative ⟹ CW, so reverse.
+// Helper: return a polygon's vertices in clockwise order as seen on screen,
+// reversing them if needed, ready for convex_polys_intersection.
+function convex_poly_verts_screen_cw(verts) {
+  // Compute the signed area via the shoelace formula.  With SVG's y axis
+  // pointing down, positive ⟹ already screen-clockwise; negative ⟹ reverse.
   let signed_area = 0;
   for (let i = 0; i < verts.length; i++) {
     const [x1, y1] = verts[i];

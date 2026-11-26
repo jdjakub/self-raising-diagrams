@@ -149,9 +149,9 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 | Camille Description, Example stack, anim-test | Affinity / Mathcha | AffinityVocab, AnimationNotation | |
 
 ## 9. Orientation / shoelace sign convention
-- Both implementations sum `xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ`: `shoelaceArea` (omnimeta, halved) and `convex_poly_verts_ccw` (utils, not halved). SVG's y axis points down, so a **positive sum means clockwise as seen on screen**. Check: `rect vertices` gives TL,TR,BR,BL and a sum of +2wh.
-- `utils.js` calls positive "CCW" (the maths name, y up), so `convex_poly_verts_ccw` really returns screen-clockwise vertices. Its note "Mathcha exports clockwise polygons, so callers may need to reverse" misleads: on-screen-clockwise input is already positive and is left alone.
-- `clip_poly_by_half_plane` counts cross ≥ 0 as inside. The comment says "left of edge"; on screen that's the right-hand side, i.e. the interior of a positive polygon, so the code is consistent. `denom = -denom // HACK` is in fact correct: t = −cross(e, a−A) / cross(e, d) **[inferred by derivation]**.
+- Both implementations sum `xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ`: `shoelaceArea` (omnimeta, halved) and `convex_poly_verts_screen_cw` (utils, not halved). SVG's y axis points down, so a **positive sum means clockwise as seen on screen**. Check: `rect vertices` gives TL,TR,BR,BL and a sum of +2wh.
+- `convex_poly_verts_screen_cw` returns screen-clockwise vertices (reversing negative input), which is what `convex_polys_intersection` expects. Avoid "CW"/"CCW" without saying "on screen": the maths names assume y up, so they swap meaning here.
+- `clip_poly_by_half_plane` counts cross ≥ 0 as inside: on screen that's the right-hand side of the edge, i.e. the interior of a positive polygon. Its negated denominator is correct: t = −cross(e, a−A) / cross(e, d).
 - `normal_for_seg` rotates (vx,vy) to (−vy,vx): **inward** on screen for positive polygons.
 - `VertexGrammar` canonical order: start at the lex-min vertex (lowest x, then y), reverse if the sum is negative. So screen-clockwise from the left(-top) vertex; for an axis-aligned rect, TL,TR,BR,BL.
 - The Mathcha arrowhead matrix (columns: look back, look left; `MathchaArrowhead lookAlong:`) is a separate convention, unrelated to this sign.

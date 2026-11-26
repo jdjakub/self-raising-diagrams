@@ -191,12 +191,12 @@ One quick call per file. **Decided** by Joel, 2026-11-26:
 | The Mathcha and Affinity importers delete "useless empty `<g>`s", including the `<g id="nil">` placeholder `init()` has just created; PowerPoint keeps it **[confirmed]**. Also found: reopening a normalised file added a second `nil` | create the placeholder after the importer runs, or exempt it. **Done**: created after the importer, and only if missing (tested in `specs/engine.spec.js`) | high |
 | `learnEditor` falls back to MathchaVocab for unknown documents, so `init()` on a page with no drawing (empty-console, a console sandbox not meant to parse) throws **[confirmed]** | fail with a clear message, or do nothing, when no editor is recognised. **Done**: `init()` logs a note and leaves the page alone | high |
 
-### 16. Misleading comments
+### 16. Misleading comments (**done**)
 - `EditorVocab`: "in every notation's `_parent` chain". It isn't in any. (**fixed** in fire 6)
-- `utils.js`: "CCW" means shoelace-positive, which is clockwise on screen. "Mathcha polygons may need reversing" is wrong (§9).
-- `clip_poly_by_half_plane`: "HACK" on a sign flip that is actually correct.
-- MathchaVocab comment: "must SET … `.is-paragraph`".
-- `init()` comment: the typo `data-target=pt`.
+- `utils.js`: "CCW" means shoelace-positive, which is clockwise on screen. "Mathcha polygons may need reversing" is wrong (§9). (**fixed**: comments say "clockwise on screen", and the helper is renamed `convex_poly_verts_screen_cw`)
+- `clip_poly_by_half_plane`: "HACK" on a sign flip that is actually correct. (**fixed**: the comment now gives the derivation)
+- MathchaVocab comment: "must SET … `.is-paragraph`". (**fixed** in fire 6)
+- `init()` comment: the typo `data-target=pt`. (**fixed**)
 
 **Prediction**: correct them all. **Confidence**: high.
 
@@ -253,7 +253,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 
 **Phase 2: your decisions, hottest first.** Fires 1–5, then 6–8 (8 deferred by Decision 10), one per sitting. For each, I'd draft two or three concrete options with consequences, so you only have to choose. Each choice is recorded under "Decisions" in PRINCIPLES.md.
 
-**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15 (done), 16, 14 (after its plan), 13 (fire 9's triage done), 17, 22 (done), 24.
+**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15 (done), 16 (done), 14 (after its plan), 13 (fire 9's triage done), 17, 22 (done), 24.
 
 **Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6, reading done; editing is feature work). Each port adds harness tests for the Mathcha demos it revives.
 

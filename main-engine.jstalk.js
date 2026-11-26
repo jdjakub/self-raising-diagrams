@@ -522,8 +522,8 @@ vtables.byTag['polygon'] = {
   },
   ['encloses:']: vtables.domNode['encloses:'], // HACK super?
   ['intersectWith:']: (self, other) => {
-    const    myVerts = convex_poly_verts_ccw(⟦self vertices⟧);
-    const otherVerts = convex_poly_verts_ccw(⟦other vertices⟧);
+    const    myVerts = convex_poly_verts_screen_cw(⟦self vertices⟧);
+    const otherVerts = convex_poly_verts_screen_cw(⟦other vertices⟧);
     const isect = convex_polys_intersection(myVerts, otherVerts);
     if (isect) return send({vtable: 'Polygon'}, 'fromVertices:', isect);
     else return null;
@@ -1500,7 +1500,7 @@ function initDocument() {
   //      And all open path nodes (path, polyline, line, etc) are in Open Canonical Form:
   //
   //      <g .connector-wrapper data-origin-pt="x,y" data-origin-out="x,y"
-  //                            data-target=pt="x,y" data-target-out="x,y"> 
+  //                            data-target-pt="x,y" data-target-out="x,y"> 
   //        <long-shape .connector-shaft ... /> 
   //        (<shape .connector-head ... />)+
   //      </g>
