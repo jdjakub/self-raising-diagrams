@@ -11,11 +11,11 @@ SVGs load plain scripts via `<script href>` in this order (see `prepare`): `util
 
 ## 2. Dispatch (`main-engine.jstalk.js`, top)
 - `send(recv, 'a:', x, 'b:', y)` joins keywords → `sendNoKw(recv, 'a:b:', x, y)`.
-- `sendNoKw` picks the vtable: `recv.tagName` → `vtables.byTag[tagName]`; a 2-element Array → `vtables.point`; `recv.vtable` as a string → `vtables[name]`, otherwise the object itself.
+- `sendNoKw` picks the vtable: `recv.tagName` → `vtables.byTag[tagName]`, or `vtables.domNode` for a tag with no entry of its own; a 2-element Array → `vtables.point`; `recv.vtable` as a string → `vtables[name]`, otherwise the object itself. A receiver with none of these (a text node, `null`, a plain object) gets `vtables.none`, which understands nothing.
 - `sendNoKwFrom` walks `_parent` until it finds the selector. If nothing does, it re-sends `doesNotUnderstand:` with `[selector, ...args]`. If that is missing too, it throws `[recv, " didn't understand: ", ...]`.
 - Super: `needsSuper(fn)` marks a method. It then gets `supr` first, which re-sends starting from the parent of the vtable where the method was found.
 - Wrappers (`GraphNotation-Node`, `NamedThing`, `MathchaArrowShaft`, ...) are `{vtable, dom|elt|inner, ...}`. Their `doesNotUnderstand:` passes the message on to the wrapped element, so geometry messages reach the DOM.
-- Only tags with a `byTag` entry dispatch: `path polyline line polygon rect ellipse circle text tspan g`. On `<svg>`, `<html>`, `<defs>`, `<script>` etc. `send` crashes with a TypeError (undefined vtable) rather than DNU.
+- Tags with their own `byTag` entry: `path polyline line polygon rect ellipse circle text tspan g`. Every other element (`<svg>`, `<html>`, `<defs>`, `<script>`, ...) answers the generic `domNode` messages (`id`, and geometry where the browser can measure it), so hard requirement 1 holds for any element. A message nobody understands always ends in the "didn't understand" error, never a TypeError.
 
 ## 3. Vtable hierarchy
 ```

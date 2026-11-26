@@ -172,11 +172,12 @@ One quick call per file. **Decided** by Joel, 2026-11-26:
 - **Confidence**: high.
 - **After**: fire 9 (**done**: `boxGraph-bootstrap`, `svgEdit` and `solid-physics-test` were archived instead).
 
-### 14. Hard requirement 1 gap: elements without a vtable crash
+### 14. Hard requirement 1 gap: elements without a vtable crash (**done**)
 - **What**: `send` on `<svg>`, `<defs>`, etc. throws a TypeError, not `doesNotUnderstand:` (§2). The smoke test doesn't exercise this, so it's still **[inferred]** (from code, high).
 - **Prediction**: elements with no `byTag` entry fall back to `vtables.domNode`.
 - **Confidence**: high.
 - **Note**: this touches a hard requirement, so it gets a plan first.
+- **Done**: an element whose tag has no vtable of its own falls back to `vtables.domNode`, so `send($0, 'id')` answers on `<svg>` or `<defs>`; any other receiver with no vtable (a text node, `null`) gets the empty `vtables.none`. An unknown message always ends in "didn't understand", never a TypeError. Tested in `specs/engine.spec.js`; the gap notes in AGENTS.md and ARCHITECTURE.md §2 are gone.
 
 ### 15. Dead or broken code (**done**)
 
@@ -253,7 +254,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 
 **Phase 2: your decisions, hottest first.** Fires 1–5, then 6–8 (8 deferred by Decision 10), one per sitting. For each, I'd draft two or three concrete options with consequences, so you only have to choose. Each choice is recorded under "Decisions" in PRINCIPLES.md.
 
-**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15 (done), 16 (done), 14 (after its plan), 13 (fire 9's triage done), 17, 22 (done), 24.
+**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15 (done), 16 (done), 14 (done), 13 (fire 9's triage done), 17, 22 (done), 24.
 
 **Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6, reading done; editing is feature work). Each port adds harness tests for the Mathcha demos it revives.
 

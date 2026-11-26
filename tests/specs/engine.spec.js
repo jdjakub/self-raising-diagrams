@@ -33,3 +33,40 @@ test('opening an already normalised file keeps a single <g id="nil">', async ({ 
   const count = await page.evaluate(() => document.querySelectorAll('[id="nil"]').length);
   expect(count).toBe(1);
 });
+
+// Hard requirement 1: send works on any raw DOM element selected in the console.
+test('send on an element with no vtable of its own answers or reports "didn\'t understand"', async ({ page }) => {
+  const events = await openFixture(page, SANDBOX);
+  const result = await page.evaluate(() => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const defs = document.createElementNS(ns, 'defs');
+    defs.id = 'my-defs';
+    svg_parent.appendChild(defs);
+    const textNode = document.createTextNode('\n  ');
+    svg_parent.appendChild(textNode);
+    const outcome = (fn) => {
+      try { return { answer: fn() }; }
+      catch (e) {
+        if (e instanceof Error) return { crash: e.name };
+        return { error: e[1] + e[2][0] }; // e[2] is [selector, ...args]
+      }
+    };
+    return {
+      svgId: outcome(() => typeof send(document.documentElement, 'id')),
+      defsId: outcome(() => send(defs, 'id')),
+      svgUnknown: outcome(() => send(document.documentElement, 'noSuchMessage')),
+      defsUnknown: outcome(() => send(defs, 'noSuch:', 1, 'message:', 2)),
+      textNode: outcome(() => send(textNode, 'id')),
+      nothing: outcome(() => send(undefined, 'id')),
+    };
+  });
+  expect(result).toEqual({
+    svgId: { answer: 'string' },
+    defsId: { answer: 'my-defs' },
+    svgUnknown: { error: " didn't understand: noSuchMessage" },
+    defsUnknown: { error: " didn't understand: noSuch:message:" },
+    textNode: { error: " didn't understand: id" },
+    nothing: { error: " didn't understand: id" },
+  });
+  expect(events).toEqual([]);
+});

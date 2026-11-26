@@ -41,14 +41,24 @@ sendFrom = function(vtable, recv, ...pairs) {
   return sendNoKwFrom(vtable, recv, selector, ...args);
 }
 
+// Picks the receiver's vtable. An element whose tag has no vtable of its own
+// (<svg>, <defs>, <pattern>, <script>, ...) gets the generic element one, so
+// `send($0, 'id')` works on any element selected in the console. Anything else
+// with no vtable (a text node, null, a plain object) understands nothing, so
+// every send to it ends in "didn't understand" rather than a TypeError.
 sendNoKw = function(recv, selector, ...args) {
   let vtable;
-  if (recv.tagName) vtable = vtables.byTag[recv.tagName];
+  if (recv == null) vtable = vtables.none;
+  else if (recv.tagName) vtable = vtables.byTag[recv.tagName] || vtables.domNode;
   else if (recv instanceof Array && recv.length === 2) vtable = vtables.point;
   else if (typeof recv.vtable === 'string') vtable = vtables[recv.vtable];
   else vtable = recv.vtable;
-  return sendNoKwFrom(vtable, recv, selector, ...args); 
+  return sendNoKwFrom(vtable || vtables.none, recv, selector, ...args);
 }
+
+// Understands no message, not even doesNotUnderstand:, so sendNoKwFrom throws
+// its "didn't understand" error.
+vtables.none = {};
 
 IS_SUPER_AWARE = Symbol('isSuperAware');
 // Methods that call `super` must be wrapped in this and declare a first
