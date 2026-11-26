@@ -19,17 +19,13 @@ module.exports = [
   { file: 'magic-red-errors.svg', note: 'magic-red error cases, one box each, plus code boxes drawn in reverse reading order' },
   { file: 'notational-dispatch.svg', note: 'DefaultMetaNotation demo: (:Name)-titled boxes, some naming notations that do not exist yet (fire 2)' },
   { file: 'solid-physics-test-2.svg', note: 'magic-red boxes; code boxes run, but dragging fails until arrow editing exists (fire 6)' },
-  { file: 'solid-physics-test.svg', note: 'no omnimeta.js (fire 13)' },
   { file: 'hole-carving-test.svg', note: 'no omnimeta.js (fire 13)' },
   { file: 'labelGraph-example.svg', note: 'no omnimeta.js (fire 13)' },
-  { file: 'id-vanilla.svg', note: 'no omnimeta.js (fires 9, 13)' },
+  { file: 'id-vanilla.svg', note: 'no omnimeta.js (fire 13); the ID object model, a live idea to revive after the cleanup' },
 
-  // Legacy, scratch and broken script references (fire 9)
-  { file: 'boxGraph-bootstrap.svg', note: 'legacy engine copy' },
-  { file: 'music.svg', note: 'loads missing general-containment.js' },
-  { file: 'svgEdit.svg', note: 'loads missing general-containment.js' },
-  { file: 'empty-console.svg', note: 'loads deleted probe.js; init() throws: no drawing, falls back to Mathcha (fire 15)' },
-  { file: 'tmp.svg', note: 'scratch; init() throws on a whitespace text node (fire 15)' },
+  // Not diagrams meant to work (fire 9 kept them)
+  { file: 'music.svg', note: "Tomas's sketch of a music-staff notation, a muse to code against, not a demo; loads missing general-containment.js (fire 13)" },
+  { file: 'empty-console.svg', note: 'console sandbox: loads every script, has no drawing and is not meant to parse; loads deleted probe.js (fire 13); init() throws: falls back to Mathcha (fire 15)' },
 
   // No scripts: documentation, notes and app assets (should just load)
   { file: 'principles/1-most-specialized-tag.svg' },

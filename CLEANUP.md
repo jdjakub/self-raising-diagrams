@@ -114,22 +114,22 @@ Mechanical fires with an obvious fix sink to the bottom, however many there are.
 - **Decided** (PRINCIPLES.md Decision 9, 2026-11-25): the apps are an accepted exception. Joel runs them from a local web server. They are a stopgap, interpreters for a diagram's output; a checkers app should eventually be a self-raising diagram. What requirement 5 protects is that the SVGs run their notation code without a server, and that is unaffected.
 - **Done**: the exception is recorded in AGENTS.md (requirement 5), PRINCIPLES.md, ARCHITECTURE.md and the apps' code comments. No code changed.
 
-### 9. Legacy demos: which ideas are still alive?
-One quick call per file:
+### 9. Legacy demos: which ideas are still alive? (**done**)
+One quick call per file. **Decided** by Joel, 2026-11-26:
 
-| File | Prediction | Conf. |
-|---|---|---|
-| `boxGraph-bootstrap.svg/.js` (older copy of the engine; overwrites `vtables`) | move to `old-approaches/` | high |
-| `svgEdit.svg/.js` (superseded by `exposeGeometryControls`; loads missing file) | move to `old-approaches/` | high |
-| `solid-physics-test.svg` (v1; v2 supersedes it) | move to `old-approaches/` | medium |
-| `id-vanilla.svg` + commented-out ID object model at the end of main-engine | archive the SVG; delete the commented code | low (may be a live idea) |
-| `music.svg` (idea sketch; loads missing `general-containment.js`) | keep as notes, strip scripts | low |
-| `tmp.svg` | delete | medium |
-| `hole-carving-test.svg`, `labelGraph-example.svg` | keep, fix scripts (fire 13), add to harness | medium |
-| `empty-console.svg` | keep, drop the `probe.js` tag | high |
-| notes-only SVGs (`solid-physics-test-2-theory`, `rect-controls-wiring-diagram`, Camille `Extra ideas`) | keep as is | high |
+| File | Decision |
+|---|---|
+| `boxGraph-bootstrap.svg/.js` (older copy of the engine; overwrites `vtables`) | moved to `old-approaches/v3/` |
+| `svgEdit.svg/.js` (superseded by `exposeGeometryControls`) | moved to `old-approaches/v3/` |
+| `solid-physics-test.svg` (v1; v2 supersedes it) | moved to `old-approaches/v3/` |
+| `id-vanilla.svg` + commented-out ID object model at the end of main-engine | keep both: a live idea, to be made to work once the cleanup is over and feature work starts; broken until then |
+| `music.svg` | keep: Tomas's sketch of a music-staff notation, not a working demo but a muse to code against for its unusual notation. Its scripts stay; fire 13 points it at `main-engine.js` instead of the missing `general-containment.js` |
+| `tmp.svg` | deleted ("tmp" means deletable) |
+| `hole-carving-test.svg`, `labelGraph-example.svg` | keep, fix scripts (fire 13); already in the harness |
+| `empty-console.svg` | keep: Joel's console sandbox, which loads every script so he can experiment. Not a diagram, not meant to parse. Fire 13 drops the `probe.js` tag |
+| notes-only SVGs (`solid-physics-test-2-theory`, `rect-controls-wiring-diagram`, Camille `Extra ideas`) | keep as is |
 
-**Decision**: JOEL (fast).
+- **Done**: the three archived demos sit in `old-approaches/v3/` (the general-containment generation, after v1 and v2); their relative script paths no longer resolve, which is fine for an archive. They and `tmp.svg` left the harness. Script fixes for the kept files are left to fire 13, so they happen in one sweep.
 
 ### 10. The principles diagrams show retired encodings
 - **What**: `principles/1–6` show `composite-shape`, `arrow-line`, `is-paragraph`, `data-connects`, `data-origin`. Readers learn the wrong forms. AGENTS.md now warns about this.
@@ -164,13 +164,13 @@ One quick call per file:
 
 ### 13. Broken or inconsistent script lists
 - **What**:
-  - `labelGraph-example`, `id-vanilla`, `hole-carving-test` and `solid-physics-test` (plus `boxGraph-bootstrap`) don't load `omnimeta.js`, so `init()` throws `didn't understand: init` **[confirmed]**.
-  - `music`/`svgEdit` load the missing `general-containment.js`.
-  - `empty-console` loads the deleted `probe.js`.
+  - `labelGraph-example`, `id-vanilla` and `hole-carving-test` don't load `omnimeta.js`, so `init()` throws `didn't understand: init` **[confirmed]**.
+  - `music` loads the missing `general-containment.js`; Joel wants it to load `main-engine.js` at least (fire 9).
+  - `empty-console` loads the deleted `probe.js`. It is a console sandbox, not a diagram, so it needs the scripts but not a drawing.
   - `prepare` doesn't add the HTML wrapper that issues.txt says is required.
 - **Prediction**: one standard script block, inserted by an updated `prepare`.
 - **Confidence**: high.
-- **After**: fire 9 (don't fix files that are about to be archived).
+- **After**: fire 9 (**done**: `boxGraph-bootstrap`, `svgEdit` and `solid-physics-test` were archived instead).
 
 ### 14. Hard requirement 1 gap: elements without a vtable crash
 - **What**: `send` on `<svg>`, `<defs>`, etc. throws a TypeError, not `doesNotUnderstand:` (§2). The smoke test doesn't exercise this, so it's still **[inferred]** (from code, high).
@@ -187,9 +187,9 @@ One quick call per file:
 | `TextGraph asJS`, `BoxGraph asJSOG` (classic; `ActiveButton` deleted in fire 2) | port or drop with the retirement | medium |
 | untracked, gitignored `svgEdit-old.js`, `geometry.js` | local only; you may delete | high |
 | `CarsNotation` finds no cars on cars.svg: each car's wheels are a circle *and* an ellipse (drawn slightly unequal), but the rule wants two circles. Roads now measure distance along the curve (not its bounding box), so they claim the markers along them, but where the two routes run within 2px the first road also claims the other road's markers **[confirmed]** | it's unfinished ("try cars"); ask Tomas before touching it | medium |
-| `g encloses:` uses `firstChild`, which can be a whitespace text node with no vtable; `init()` on tmp.svg throws `resolverParent is undefined` **[confirmed]** | use `firstElementChild` | high |
+| `g encloses:` uses `firstChild`, which can be a whitespace text node with no vtable; `init()` on tmp.svg threw `resolverParent is undefined` **[confirmed]**; tmp.svg was deleted in fire 9, so the fix needs a fresh test (a shape whose `<g>` starts with whitespace) | use `firstElementChild` | high |
 | The Mathcha and Affinity importers delete "useless empty `<g>`s", including the `<g id="nil">` placeholder `init()` has just created; PowerPoint keeps it **[confirmed]** | create the placeholder after the importer runs, or exempt it | high |
-| `learnEditor` falls back to MathchaVocab for unknown documents, so `init()` on a page with no drawing (empty-console) throws **[confirmed]** | fail with a clear message, or do nothing, when no editor is recognised | high |
+| `learnEditor` falls back to MathchaVocab for unknown documents, so `init()` on a page with no drawing (empty-console, a console sandbox not meant to parse) throws **[confirmed]** | fail with a clear message, or do nothing, when no editor is recognised | high |
 
 ### 16. Misleading comments
 - `EditorVocab`: "in every notation's `_parent` chain". It isn't in any. (**fixed** in fire 6)
@@ -253,11 +253,11 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 
 **Phase 2: your decisions, hottest first.** Fires 1–5, then 6–8 (8 deferred by Decision 10), one per sitting. For each, I'd draft two or three concrete options with consequences, so you only have to choose. Each choice is recorded under "Decisions" in PRINCIPLES.md.
 
-**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15, 16, 14 (after its plan), 13 (after fire 9's triage), 17, 22 (done), 24.
+**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15, 16, 14 (after its plan), 13 (fire 9's triage done), 17, 22 (done), 24.
 
 **Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6, reading done; editing is feature work). Each port adds harness tests for the Mathcha demos it revives.
 
-**Phase 5: delete.** Remove the classic layer from main-engine and archive the legacy demos (9). Update ARCHITECTURE.md.
+**Phase 5: delete.** Remove the classic layer from main-engine (the legacy demos were archived in fire 9). Update ARCHITECTURE.md.
 
 **Phase 6: agent-friendliness (low-hanging fruit)**:
 - The test command in AGENTS.md.

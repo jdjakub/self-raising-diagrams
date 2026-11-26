@@ -23,7 +23,7 @@ Augmented Diagrams / Vector Vision Engine (VVE): SVG diagrams drawn in ordinary 
 `*.jstalk.js` files are JS plus Smalltalk-style sends: `⟦recv sel: a with: b⟧` → `send(recv, 'sel:', a, 'with:', b)`; unary `⟦recv foo⟧` → `send(recv, 'foo')`; `⟦super sel: a⟧` → `supr('sel:', a)`. Methods that super-send are wrapped in `needsSuper(...)` and take `supr` as their first parameter.
 - Where a `.jstalk.js` exists, edit only it, never the generated `.js`. Then run `./compile-jstalk` (no arguments) and commit both files.
 - `compile-jstalk` hardcodes its file list. When adding a new `.jstalk.js`, add a matching line to it.
-- Files with no `.jstalk.js` counterpart (e.g. `utils.js`, `lang-*.js`, `bracket-hole-carving.js`, `boxGraph-bootstrap.js`, `svgEdit.js`, and the app `.js` files under `TomasNotations/*App/`) are plain JS; edit directly.
+- Files with no `.jstalk.js` counterpart (e.g. `utils.js`, `lang-*.js`, `bracket-hole-carving.js`, and the app `.js` files under `TomasNotations/*App/`) are plain JS; edit directly.
 - LF line endings everywhere (enforced by `.gitattributes`); never write CRLF.
 
 ## Conventions

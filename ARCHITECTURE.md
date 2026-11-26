@@ -138,12 +138,12 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 | containment-stress-test, magic-red-id-test | Mathcha | containment, magic-red ID boxes (container and probe), code boxes, retired class boxes, displaced ids | `#p1` errors: its pentagon isn't normalised (CLEANUP fire 19); demo code assumes names on shafts |
 | notational-dispatch | Mathcha | `DefaultMetaNotation`: boxes titled `(:BoxGraphOM)`, `(:TextGraph)`, `(:ActiveButton)` | the two BoxGraphOM boxes parse (their names and connections are in the snapshot); the TextGraph and ActiveButton boxes report errors, kept as reminders: they have no OmniMeta notation |
 | hole-carving-test | Mathcha | SweetTalk holes, meta-dispatch, `asJS` | no omnimeta.js |
-| solid-physics-test(-2) | Mathcha | SweetTalk+Descartes, `Polygon intersectWith:`, `vupd` vector arrows, ID boxes naming connectors | -1 has no omnimeta.js; -2's top code box fails reading arrows (CLEANUP fire 6) |
-| id-vanilla | Mathcha | the ID object model (commented-out code at the end of main-engine) | no omnimeta.js |
-| boxGraph-bootstrap | Mathcha | legacy: loads boxGraph-bootstrap.js *and* main-engine.js; the second overwrites `vtables` | legacy |
-| music, svgEdit | Mathcha | load missing `general-containment.js` | broken |
-| empty-console | none | console sandbox; loads deleted `probe.js` | 404 for one script |
-| tmp, rect-controls-wiring-diagram, solid-physics-test-2-theory, CamilleNotations/Extra ideas | — | scratch / design notes | |
+| solid-physics-test-2 | Mathcha | SweetTalk+Descartes, `Polygon intersectWith:`, `vupd` vector arrows, ID boxes naming connectors | code boxes run; dragging fails until arrow editing exists (CLEANUP fire 6) |
+| id-vanilla | Mathcha | the ID object model (commented-out code at the end of main-engine, kept): a live idea, to be revived after the cleanup | no omnimeta.js |
+| music | Mathcha | Tomas's sketch of a music-staff notation: a muse to code against, not a working demo | loads missing `general-containment.js` |
+| empty-console | none | console sandbox: loads every script so Joel can experiment in the console; not a diagram, not meant to parse | loads deleted `probe.js` |
+| rect-controls-wiring-diagram, solid-physics-test-2-theory, CamilleNotations/Extra ideas | — | design notes | |
+| old-approaches/v3: boxGraph-bootstrap, svgEdit, solid-physics-test | Mathcha | archived by CLEANUP fire 9 (an older engine copy, an editing experiment superseded by `exposeGeometryControls`, physics v1); not in the harness, and their relative script paths no longer resolve | archive |
 | TomasNotations/checkers(-turkish)(-normalized), cars | PowerPoint | PowerpointVocab, BoardGame/Cars notations | §7 |
 | CheckersApp/checkers.svg, CarsApp/cars-spin.svg | PowerPoint | no scripts; iframe sources for the apps: hand-made skins, sources in their own right (Decision 8) | |
 | Camille Description, Example stack, anim-test | Affinity / Mathcha | AffinityVocab, AnimationNotation | |
