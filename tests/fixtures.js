@@ -13,19 +13,19 @@ module.exports = [
   { file: 'CamilleNotations/Description of the notation.svg', note: 'Affinity; documentation that loads the engine' },
   { file: 'boxGraph-example.svg', note: 'Mathcha; BoxGraphOM: names and connections' },
 
-  // Magic-red demos (MagicRedNotation; specs/magic-red.spec.js) and classic-layer demos (fire 13)
+  // Magic-red demos (MagicRedNotation; specs/magic-red.spec.js) and classic-layer demos
   { file: 'magic-red-id-test.svg', note: 'magic-red boxes; #p1 sits in an un-normalised Mathcha pentagon; its SweetTalk box predates names on whole connectors' },
   { file: 'containment-stress-test.svg', note: 'magic-red boxes, including retired class boxes (reported as errors)' },
   { file: 'magic-red-errors.svg', note: 'magic-red error cases, one box each, plus code boxes drawn in reverse reading order' },
   { file: 'notational-dispatch.svg', note: 'DefaultMetaNotation demo: (:Name)-titled boxes, some naming notations that do not exist yet (fire 2)' },
   { file: 'solid-physics-test-2.svg', note: 'magic-red boxes; code boxes run, but dragging fails until arrow editing exists (fire 6)' },
-  { file: 'hole-carving-test.svg', note: 'no omnimeta.js (fire 13)' },
-  { file: 'labelGraph-example.svg', note: 'no omnimeta.js (fire 13)' },
-  { file: 'id-vanilla.svg', note: 'no omnimeta.js (fire 13); the ID object model, a live idea to revive after the cleanup' },
+  { file: 'hole-carving-test.svg', note: 'its SweetTalk code box has no //! line, so it runs as plain JS and fails (Decision 3); it also uses classic instantiateAll and parses document.documentElement, which the HTML wrapper makes the <html> element' },
+  { file: 'labelGraph-example.svg', note: 'classic TextGraph demo: init() runs but nothing parses it (no OmniMeta notation)' },
+  { file: 'id-vanilla.svg', note: 'the ID object model, a live idea to revive after the cleanup; init() runs, nothing parses it yet' },
 
   // Not diagrams meant to work (fire 9 kept them)
-  { file: 'music.svg', note: "Tomas's sketch of a music-staff notation, a muse to code against, not a demo; loads missing general-containment.js (fire 13)" },
-  { file: 'empty-console.svg', note: 'console sandbox: loads every script, has no drawing and is not meant to parse; loads deleted probe.js (fire 13); init() throws: falls back to Mathcha (fire 15)' },
+  { file: 'music.svg', note: "Tomas's sketch of a music-staff notation, a muse to code against, not a demo; its red box holds #button plus code, so it is reported as a bad ID box" },
+  { file: 'empty-console.svg', note: 'console sandbox: loads every script, has no drawing and is not meant to parse; init() notes that no editor is recognised and leaves the page alone' },
 
   // No scripts: documentation, notes and app assets (should just load)
   { file: 'principles/1-most-specialized-tag.svg' },

@@ -24,10 +24,6 @@
     {
       "href": "./omnimeta.js",
       "exists": true
-    },
-    {
-      "href": "./probe.js",
-      "exists": false
     }
   ],
   "init": {

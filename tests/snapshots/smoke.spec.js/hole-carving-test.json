@@ -20,11 +20,23 @@
     {
       "href": "./main-engine.js",
       "exists": true
+    },
+    {
+      "href": "./omnimeta.js",
+      "exists": true
     }
   ],
   "init": {
     "defined": true,
-    "semantics": "undefined"
+    "semantics": {
+      "vtable": "MetaNotationResults",
+      "keys": 0
+    }
   },
-  "events": []
+  "events": [
+    {
+      "kind": "console.error",
+      "text": "Magic-red code box \"metaNotation := DefaultMetaNotation fromRegion: \" at 50,110 failed: JSHandle@object"
+    }
+  ]
 }

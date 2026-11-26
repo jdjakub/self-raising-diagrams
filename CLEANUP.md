@@ -162,15 +162,14 @@ One quick call per file. **Decided** by Joel, 2026-11-26:
 - **Decided** (PRINCIPLES.md Decision 4): one-headed arrows keep origin/target unchanged. Connectors with no heads or two get a separate symmetric form, `g.connector-wrapper.is-symmetric` with `data-end-pts` and `data-end-outs`, whose written order is meaningless. Asking a symmetric connector for origin/target fails: a grammar rule that needs a directed arrow doesn't match it, and code outside a parse gets a clear error. Mathcha heads get marked `.connector-head`. The rejected alternative was "origin = first point in the path", a direction invented from hidden file order.
 - **Done**: implemented as decided. The three demos now get past normalisation and stop at fire 1; magic-red-id-test is in the normalisation snapshots (3 headless probe lines and a double-headed arrow come out symmetric).
 
-### 13. Broken or inconsistent script lists
-- **What**:
-  - `labelGraph-example`, `id-vanilla` and `hole-carving-test` don't load `omnimeta.js`, so `init()` throws `didn't understand: init` **[confirmed]**.
-  - `music` loads the missing `general-containment.js`; Joel wants it to load `main-engine.js` at least (fire 9).
-  - `empty-console` loads the deleted `probe.js`. It is a console sandbox, not a diagram, so it needs the scripts but not a drawing.
-  - `prepare` doesn't add the HTML wrapper that issues.txt says is required.
-- **Prediction**: one standard script block, inserted by an updated `prepare`.
-- **Confidence**: high.
-- **After**: fire 9 (**done**: `boxGraph-bootstrap`, `svgEdit` and `solid-physics-test` were archived instead).
+### 13. Broken or inconsistent script lists (**done**)
+- **What it was**: `labelGraph-example`, `id-vanilla` and `hole-carving-test` didn't load `omnimeta.js`, so `init()` threw `didn't understand: init`; `music` loaded the missing `general-containment.js`; `empty-console` loaded the deleted `probe.js`; `containment-stress-test` loaded a shortened list without the SweetTalk scripts. `prepare` inserted the standard block but not the HTML wrapper issues.txt asks for, always wrote `./` paths, and inserted a second block if run twice.
+- **Done** (approved 2026-11-26): `prepare` now adds the wrapper (unless present), works out `./` or `../` from the file's folder, and can be re-run: it replaces engine scripts already there (and the retired `general-containment.js`, `probe.js`) and keeps a diagram's own scripts after the block. It was run on the six files above, which now all carry the standard block and the wrapper. `init()` runs on all of them.
+- **What they do now** (not fixed here):
+  - `labelGraph-example`, `id-vanilla`: nothing parses them; TextGraph and the ID object model are classic-layer or commented-out ideas.
+  - `hole-carving-test`: its SweetTalk code box has no `//!` line, so it runs as plain JS and fails on `:=` (Decision 3). It also calls classic `instantiateAll`, and parses `document.documentElement`, which the wrapper turns into the `<html>` element rather than the `<svg>` (untested: the box fails before that). It needs redrawing in Mathcha with a directive line and an OmniMeta notation; it waits for the classic layer's retirement (phase 5).
+  - `music`: its red box holds `#button` plus code, so MagicRedNotation reports a bad ID box. It's a sketch; left as is.
+  - `containment-stress-test`: unchanged apart from the script list.
 
 ### 14. Hard requirement 1 gap: elements without a vtable crash (**done**)
 - **What**: `send` on `<svg>`, `<defs>`, etc. throws a TypeError, not `doesNotUnderstand:` (§2). The smoke test doesn't exercise this, so it's still **[inferred]** (from code, high).

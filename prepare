@@ -1,17 +1,48 @@
 #!/usr/bin/env bash
 
-# Insert the main script and its dependencies into the
-# SVG file. This is the only way we can actually run our
-# code in modern browsers WITHOUT relying on a local server
-# because of same-origin nonsense.
+# Usage: ./prepare FILE.svg [FILE.svg ...]
+#
+# Makes an exported SVG ready to open in Firefox as a diagram:
+# - wraps it in <!DOCTYPE html><html><body> ... </body></html>, so the
+#   Element Inspector highlights what you select (skipped if already there);
+# - puts the standard engine scripts straight after the root <svg> tag,
+#   with ./ or ../ paths worked out from where the file sits.
+#
+# Loading scripts with <script href> from inside the SVG is how diagrams run
+# over file:// with no web server (hard requirement 5).
+#
+# Safe to run again: engine scripts already in the file (and the retired
+# general-containment.js and probe.js) are replaced, while a diagram's own
+# scripts, such as ./board-game-notation.js, are kept after the block.
 
-# Thanks Copilot
-sed -z -E -i \
-  "s|(<svg[^>]*>)|\\1\n\
-\t<script href=\"./utils.js\"></script>\n\
-\t<script href=\"./bracket-hole-carving.js\"></script>\n\
-\t<script href=\"./lang-sweettalk.js\"></script>\n\
-\t<script href=\"./lang-descartes.js\"></script>\n\
-\t<script href=\"./main-engine.js\"></script>\n\
-\t<script href=\"./omnimeta.js\"></script>|" \
- $1
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+for file in "$@"; do
+  rel=$(realpath --relative-to="$root" "$(dirname "$file")")
+  if [ "$rel" = "." ]; then
+    prefix="./"
+  else
+    prefix=$(echo "$rel" | sed -E 's|[^/]+|..|g')/
+  fi
+
+  PREFIX="$prefix" perl -0777 -i -pe '
+    my $p = $ENV{PREFIX};
+    my @engine = qw(utils bracket-hole-carving lang-sweettalk lang-descartes main-engine omnimeta);
+    my $names = join "|", map { quotemeta } (@engine, "general-containment", "probe");
+
+    # Drop engine script tags already present, each with its own line.
+    s{^[ \t]*<script\s+href="(?:\.\.?/)+(?:$names)\.js"\s*(?:/>|>\s*</script>)[ \t]*\n?}{}mg;
+
+    # Insert the standard block after the root <svg> tag.
+    my $block = join "", map { "\n\t<script href=\"$p$_.js\"></script>" } @engine;
+    s{(<svg\b[^>]*>)}{$1$block};
+
+    # Add the HTML wrapper unless the file has one (keeping any BOM first).
+    unless (/<html\b/) {
+      s{^(\x{EF}\x{BB}\x{BF})?}{($1 // "") . "<!DOCTYPE html>\n<html><body><!-- HTML wrapper added to guarantee Element Inspector highlights -->\n"}e;
+      s{\s*\z}{\n</body></html>\n};
+    }
+  ' "$file"
+done

@@ -6,12 +6,37 @@
       "exists": true
     },
     {
-      "href": "./general-containment.js",
-      "exists": false
+      "href": "./bracket-hole-carving.js",
+      "exists": true
+    },
+    {
+      "href": "./lang-sweettalk.js",
+      "exists": true
+    },
+    {
+      "href": "./lang-descartes.js",
+      "exists": true
+    },
+    {
+      "href": "./main-engine.js",
+      "exists": true
+    },
+    {
+      "href": "./omnimeta.js",
+      "exists": true
     }
   ],
   "init": {
-    "defined": false
+    "defined": true,
+    "semantics": {
+      "vtable": "MetaNotationResults",
+      "keys": 0
+    }
   },
-  "events": []
+  "events": [
+    {
+      "kind": "console.error",
+      "text": "Magic-red box: an ID box must hold one #name, with no spaces, and nothing else JSHandle@node"
+    }
+  ]
 }
