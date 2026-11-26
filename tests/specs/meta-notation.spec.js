@@ -88,3 +88,32 @@ test('DefaultMetaNotation: a diagram with no titles', async ({ page }) => {
   }, REPORT.toString());
   expect(textSnapshot(lines)).toMatchSnapshot('no-titles.txt');
 });
+
+// A board game whose legend or board state doesn't parse (CLEANUP fire 24): the
+// regions that need it are reported as needing it, naming what is missing, and
+// skipped. Their titles are rewritten in the page so neither region is found.
+test('BoardGameNotation: missing legend and board state', async ({ page }) => {
+  await openFixture(page, 'TomasNotations/checkers.svg');
+  const lines = await inPage(page, (src) => {
+    const retitle = (from, to) => {
+      const t = [...document.querySelectorAll('g.text-wrapper')].find(t => t.dataset.string === from);
+      t.dataset.string = to;
+    };
+    retitle('BOARD (:BoardLegend)', 'BOARD (:NoSuchRule)');
+    retitle('INITIAL (:BoardState)', 'INITIAL (:NoSuchRule)');
+    return eval(src)('BoardGameNotation');
+  }, REPORT.toString());
+  expect(textSnapshot(lines)).toMatchSnapshot('checkers-no-legend.txt');
+});
+
+// With the legend but no board state, only TRANSFORMS needs the zones.
+test('BoardGameNotation: missing board state', async ({ page }) => {
+  await openFixture(page, 'TomasNotations/checkers.svg');
+  const lines = await inPage(page, (src) => {
+    const t = [...document.querySelectorAll('g.text-wrapper')]
+      .find(t => t.dataset.string === 'INITIAL (:BoardState)');
+    t.dataset.string = 'INITIAL (:NoSuchRule)';
+    return eval(src)('BoardGameNotation');
+  }, REPORT.toString());
+  expect(textSnapshot(lines)).toMatchSnapshot('checkers-no-board-state.txt');
+});

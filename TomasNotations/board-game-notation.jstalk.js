@@ -13,17 +13,37 @@ vtables.BoardGameNotation = {
   }),
 
   // The legend and board state are kept on the shared vtable, which is safe only
-  // because each load parses once (PRINCIPLES Decision 10; CLEANUP fire 8).
+  // because parses don't overlap (PRINCIPLES Decision 10; CLEANUP fire 8). Each
+  // parse starts without them, so one parse never sees another's legend.
+  ['fromRegion:']: needsSuper((supr, self, scope) => {
+    vtables.BoardGameNotation._legend = undefined;
+    vtables.BoardGameNotation._state = undefined;
+    return ⟦super fromRegion: scope⟧;
+  }),
   ['parseRegion:']: needsSuper((supr, self, r) => {
     const result = ⟦super parseRegion: r⟧;
     if (result === undefined) return undefined;
-    if (r.name === 'BoardLegend')
-      vtables.BoardGameNotation['boardPieces'] = () => result;
-    else if (r.name === 'BoardState')
-      vtables.BoardGameNotation['boardZones'] = () => result.zones;
+    if (r.name === 'BoardLegend') vtables.BoardGameNotation._legend = result;
+    else if (r.name === 'BoardState') vtables.BoardGameNotation._state = result;
     result.fromRule = r.name;
     return result;
   }),
+
+  // The legend's pieces and the board state's zones. Until that region has
+  // parsed, asking fails with a message naming it; DefaultMetaNotation then
+  // reports the region that needed it and skips it (CLEANUP fire 24).
+  ['boardPieces']: () => {
+    const legend = vtables.BoardGameNotation._legend;
+    if (legend === undefined)
+      throw new Error('it needs the board legend, a (:BoardLegend) region, which is missing or failed to parse');
+    return legend;
+  },
+  ['boardZones']: () => {
+    const state = vtables.BoardGameNotation._state;
+    if (state === undefined)
+      throw new Error('it needs the board state, a (:BoardState) region, which is missing or failed to parse');
+    return state.zones;
+  },
 
   // semantics (the table of regions) understands BoardGameResults' messages.
   ['resultsVtable']: () => 'BoardGameResults',

@@ -1,0 +1,10 @@
+## results, in parse order
+  "COMBINATIONS" -> object
+## diagram errors
+  Region title "MOVES - KING (:MoveSpec)" at 1659,162 failed while parsing: Error: it needs the board legend, a (:BoardLegend) region, which is missing or failed to parse
+  Region title "BOARD (:NoSuchRule)" at 104,518 names NoSuchRule, which is neither a rule of BoardGameNotation nor a notation
+  Region title "MOVES - REGULAR (:MoveSpec)" at 748,566 failed while parsing: Error: it needs the board legend, a (:BoardLegend) region, which is missing or failed to parse
+  Region title "INITIAL (:NoSuchRule)" at 103,692 names NoSuchRule, which is neither a rule of BoardGameNotation nor a notation
+  Region title "MOVES - KING_JUMP (:MoveSpec)" at 1661,924 failed while parsing: Error: it needs the board legend, a (:BoardLegend) region, which is missing or failed to parse
+  Region title "MOVES - REGULAR_JUMP (:MoveSpec)" at 750,1009 failed while parsing: Error: it needs the board legend, a (:BoardLegend) region, which is missing or failed to parse
+  Region title "TRANSFORMS (:TransformSpec)" at 183,1309 failed while parsing: Error: it needs the board legend, a (:BoardLegend) region, which is missing or failed to parse

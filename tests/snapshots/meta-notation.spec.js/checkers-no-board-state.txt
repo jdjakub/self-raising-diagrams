@@ -1,0 +1,10 @@
+## results, in parse order
+  "BOARD" -> object
+  "MOVES - KING" -> object
+  "MOVES - REGULAR" -> object
+  "MOVES - KING_JUMP" -> object
+  "MOVES - REGULAR_JUMP" -> object
+  "COMBINATIONS" -> object
+## diagram errors
+  Region title "INITIAL (:NoSuchRule)" at 103,692 names NoSuchRule, which is neither a rule of BoardGameNotation nor a notation
+  Region title "TRANSFORMS (:TransformSpec)" at 183,1309 failed while parsing: Error: it needs the board state, a (:BoardState) region, which is missing or failed to parse

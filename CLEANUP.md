@@ -148,7 +148,7 @@ One quick call per file. **Decided** by Joel, 2026-11-26:
 - **Checked** (2026-11-25): with one parse per load, the shared-vtable closures give correct results. A refresh reloads every script, so the vtable starts clean; within a load the legend is written once, before anything reads it, and nothing reads it after the parse (`exportJSForApp` included). The pipeline globals turned out smaller than listed: `idSetterGraph`, `codeExec` and `metaNotation` no longer exist; `semantics` (and `magicRed`) are console handles, by Decision 5; `everything` and `tool` are read only by the classic layer and go with it (phase 5).
 - **Decided** (PRINCIPLES.md Decision 10, 2026-11-25): each load parses once and notations may rely on it, so this isn't burning. Nothing changed in code.
 - **Reopen when** parsing more than once in a load becomes a use case (a self-raising diagram re-parsing itself as it is edited, two board games in one diagram, re-parsing a region from the console). Then:
-  - The legend and zones move off the shared vtable. Options drafted: (A) a private child vtable per parse, which the rules and lends already pick up through `self.vtable`, so only BoardGameNotation and DefaultMetaNotation's `fromRegion:` change; (B) a parse context that `lend:` passes on, as the comment in OmniMeta plans (more general, changes OmniMeta's core). Leaning A, moving to B when a second need appears.
+  - The legend and zones move off the shared vtable (since fire 24 each parse clears them first, so parses one after another are fine; only overlapping ones clash). Options drafted: (A) a private child vtable per parse, which the rules and lends already pick up through `self.vtable`, so only BoardGameNotation and DefaultMetaNotation's `fromRegion:` change; (B) a parse context that `lend:` passes on, as the comment in OmniMeta plans (more general, changes OmniMeta's core). Leaning A, moving to B when a second need appears.
   - `nextId` restarts at 1 when an already normalised file opens, and classic `domNode id` doesn't skip ids already taken (MagicRedSetup's `applyNames` does). That only matters once something gives elements new auto ids after load.
 
 ---
@@ -223,11 +223,9 @@ One quick call per file. **Decided** by Joel, 2026-11-26:
 - **Decision**: *agent*, once approved.
 - **Done**: the bug was in `all()` (utils.js), which now leaves out everything inside `<defs>`; nearly every use already meant drawn elements. So every vocabulary's `init` and `seedElements` skip resources, the clip rect stays in its clip path, and `<defs>` stays (cars keeps its background; PowerpointVocab reaches it with `querySelector`). Both checkers `-normalized` files are regenerated.
 
-### 24. A legend that fails to parse gives an unhelpful error
-- **What**: if a board-game diagram's `BoardLegend` region fails to parse, it is skipped, and the move rules then crash with "doesn't understand `boardPieces`" (likewise `BoardState` and `boardZones`) instead of saying the legend or board state is the problem.
-- **Prediction**: report the missing legend or board state as a diagram error naming the region, and skip the regions that need it.
-- **Confidence**: high.
-- **Decision**: *agent*, once approved.
+### 24. A legend that fails to parse gives an unhelpful error (**done**)
+- **What it was**: if a board-game diagram's `BoardLegend` region failed to parse, it was skipped, and the move rules then failed with "doesn't understand `boardPieces`" (likewise `BoardState` and `boardZones`) instead of saying the legend or board state was the problem.
+- **Done**: each region that needs the legend (or board state) and finds it missing is reported as "failed while parsing: it needs the board legend, a (:BoardLegend) region, which is missing or failed to parse", and skipped; regions that don't need it (COMBINATIONS) still parse. Also found: a re-parse in the same page (the harness's in-page tests, a console `fromRegion:`) used to see the legend left by the parse on load. BoardGameNotation now clears its legend and board state at the start of each parse. Tested in `specs/meta-notation.spec.js` (no legend; no board state).
 
 ---
 
@@ -253,7 +251,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 
 **Phase 2: your decisions, hottest first.** Fires 1–5, then 6–8 (8 deferred by Decision 10), one per sitting. For each, I'd draft two or three concrete options with consequences, so you only have to choose. Each choice is recorded under "Decisions" in PRINCIPLES.md.
 
-**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15 (done), 16 (done), 14 (done), 13 (fire 9's triage done), 17, 22 (done), 24.
+**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15 (done), 16 (done), 14 (done), 13 (done), 17, 22 (done), 24 (done).
 
 **Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6, reading done; editing is feature work). Each port adds harness tests for the Mathcha demos it revives.
 
