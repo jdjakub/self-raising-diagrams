@@ -41,10 +41,6 @@
     {
       "kind": "console.error",
       "text": "Magic-red box: an ID box must hold one #name, with no spaces, and nothing else JSHandle@node"
-    },
-    {
-      "kind": "console.error",
-      "text": "Magic-red box: #p1 is in no shape and has no probe line JSHandle@node"
     }
   ]
 }

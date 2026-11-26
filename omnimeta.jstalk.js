@@ -1974,8 +1974,10 @@ vtables.MathchaVocab = {
     let gs = all('g');
     gs.filter(g => g.children.length === 0).forEach(g => g.remove());
 
-    all('g.composite-shape').forEach(g => {
-      g.classList.remove('composite-shape');
+    // Closed shapes: most are g.composite-shape > path.real; the polygon tool
+    // draws g.shape > polygon.real instead.
+    all('g.composite-shape, g.shape').forEach(g => {
+      g.classList.remove('composite-shape', 'shape');
       g.classList.add('boundary-wrapper');
       g.appendChild(svgel('g', {class: 'shape-interior'}));
       const shape = g.querySelector('.real');

@@ -54,7 +54,7 @@ Only `init()` uses `EditorVocab`, via `{vtable: EditorVocab}`; notations never s
    - Text: `g.text-wrapper[.is-multiline][data-string]`
 
    Per editor:
-   - Mathcha: merges the text sub-SVG and renames `composite-shape`/`arrow-line`/`.connection.real`. `MathchaArrow heads` counts the arrowheads (each marked `.connector-head`); one head gives the directed form via `endpoints`/`outTangents`, none or two give the symmetric form via `symmetricEndpoints` (tips and head directions for two heads, the shaft's own ends for none). Text is g/g/g/text runs joined by line.
+   - Mathcha: merges the text sub-SVG and renames `composite-shape` (and `g.shape`, the polygon tool's `g.shape > polygon.real`), `arrow-line` and `.connection.real`. `MathchaArrow heads` counts the arrowheads (each marked `.connector-head`); one head gives the directed form via `endpoints`/`outTangents`, none or two give the symmetric form via `symmetricEndpoints` (tips and head directions for two heads, the shaft's own ends for none). Text is g/g/g/text runs joined by line.
    - Affinity: pushes transforms down into the geometry, unwraps groups, and pairs head+shaft paths with `AffinityArrowPath`.
    - PowerPoint: bakes transforms, stitches split `<text>` runs back into paragraphs geometrically, and treats paths with `MAGIC_ARROW_COLORS` fills as arrows (`PowerpointArrowPath`).
 4. `seedElements` → specialise each element up to 10 times → give it an id → record it in global `everything`.
@@ -135,7 +135,7 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 | principles/1–6 | Mathcha | documentation only (no scripts) | show the *old* encodings (`composite-shape`, `arrow-line`, `is-paragraph`, `data-connects`) |
 | boxGraph-example | Mathcha | vocab, containment, BoxGraph / BoxGraphOM (page title `(:BoxGraphOM)`, so opening parses it) | no red boxes; boxes A–D and arrows foo, bar, baz read as drawn |
 | labelGraph-example | Mathcha | TextGraph | classic only: `init()` runs, nothing parses it |
-| containment-stress-test, magic-red-id-test | Mathcha | containment, magic-red ID boxes (container and probe), code boxes, retired class boxes, displaced ids | `#p1` errors: its pentagon isn't normalised (CLEANUP fire 19); demo code assumes names on shafts |
+| containment-stress-test, magic-red-id-test | Mathcha | containment, magic-red ID boxes (container and probe), code boxes, retired class boxes, displaced ids | demo code assumes names on shafts |
 | notational-dispatch | Mathcha | `DefaultMetaNotation`: boxes titled `(:BoxGraphOM)`, `(:TextGraph)`, `(:ActiveButton)` | the two BoxGraphOM boxes parse (their names and connections are in the snapshot); the TextGraph and ActiveButton boxes report errors, kept as reminders: they have no OmniMeta notation |
 | hole-carving-test | Mathcha | SweetTalk holes, meta-dispatch, `asJS` | its SweetTalk code box lacks a `//!` line, so it runs as plain JS and fails; it also uses classic `instantiateAll` |
 | solid-physics-test-2 | Mathcha | SweetTalk+Descartes, `Polygon intersectWith:`, `vupd` vector arrows, ID boxes naming connectors | code boxes run; dragging fails until arrow editing exists (CLEANUP fire 6) |
