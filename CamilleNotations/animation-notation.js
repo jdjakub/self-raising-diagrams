@@ -212,7 +212,7 @@ vtables.AnimationController = {
         if (cmd[0] === 'stroke') return cmd;
         else if (cmd[0] === 'scale') {
           // Make sure transform-origin is set
-          attr(elt, 'transform-origin', send(elt, 'center').join(' '));
+          attr(elt, 'transform-origin', legible(...send(elt, 'center')).join(' '));
           return ['transform', 'scale('+cmd[1]+')'];
         } // TODO rest
       };

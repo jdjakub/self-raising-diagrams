@@ -200,10 +200,10 @@ One quick call per file. **Decided** by Joel, 2026-11-26:
 
 **Prediction**: correct them all. **Confidence**: high.
 
-### 17. `legible()` convention not followed in old code
-- **Where**: `drawLLL:to:`, `createControls`, `line vertexAt:put:` and others.
-- **Prediction**: fix whatever survives the retirement. Most of it disappears with the classic layer.
-- **Confidence**: high. Lowest priority.
+### 17. `legible()` convention not followed in old code (**done**)
+- **What it was**: `drawLLL:to:`, `createControls`, `line vertexAt:put:` and others wrote raw numbers to attributes.
+- **Done** (after phase 5, which deleted `drawLLL:to:`): every number main-engine and the notation files write to an attribute goes through `legible()`: points lists (new helper `legiblePts` in utils.js), line ends, rect corners and sizes, circle radius, ellipse centres, the drag handles, AnimationNotation's `transform-origin`. Also fixed: dragging a path's control points rewrote its `d` with three significant digits (`showpts`, now deleted), so 1234.5 became `1.23e+3`. Normalised output is unchanged (the derived files came out identical).
+- **Left**: `premultiplyTransform:` (Affinity import) writes its matrix through the DOM API, not as a string, so the browser serialises it at full precision; it isn't an attribute write in our code, so it's left as is.
 
 ### 18. issues.txt mixes settled history with live issues
 - **What**: for example, the "annotations on the `<g>` or the shape?" question, which canonical forms have since answered.
@@ -251,7 +251,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 
 **Phase 2: your decisions, hottest first.** Fires 1–5, then 6–8 (8 deferred by Decision 10), one per sitting. For each, I'd draft two or three concrete options with consequences, so you only have to choose. Each choice is recorded under "Decisions" in PRINCIPLES.md.
 
-**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15 (done), 16 (done), 14 (done), 13 (done), 17, 22 (done), 24 (done).
+**Phase 3: safe mechanical cleanup**, harness green after each step: fires 12 (done), 15 (done), 16 (done), 14 (done), 13 (done), 17 (done), 22 (done), 24 (done).
 
 **Phase 4: port classic capabilities to OmniMeta**, following phase 2: magic-red boxes (1, done), dispatch and launch (2, done), labelling (4, done), arrows (6, reading done; editing is feature work). Each port adds harness tests for the Mathcha demos it revives.
 

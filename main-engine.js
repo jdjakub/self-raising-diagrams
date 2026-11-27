@@ -342,13 +342,12 @@ vtables.byTag['path'] = {
         polygons.forEach(pts => {
           const elt = cloneNode(self, 'polygon');
           elt.removeAttribute('d');
-          attr(elt, 'points', pts.map(v => v.join(',')).join(' '));
+          attr(elt, 'points', legiblePts(pts));
           g.appendChild(elt);
         });
         return g;
       }
-      const polyPts = polygons[0].map(v => v.join(',')).join(' ');
-      attr(self, 'points', polyPts);
+      attr(self, 'points', legiblePts(polygons[0]));
       newTag = send(self, 'isClosed')? 'polygon' : 'polyline';
     } else {
       const params = extractEllipse(self);
@@ -401,7 +400,7 @@ vtables.byTag['path'] = {
     return true;
   },
   ['commandsUpdated']: (self) => {
-    const d = self.cmds.map(([c,...pts]) => c+' '+showpts(pts)).join(' ');
+    const d = self.cmds.map(([c,...pts]) => c+' '+legiblePts(pts)).join(' ');
     attr(self, 'd', d);
   },
   ['exposeGeometryControls']: needsSuper((supr, self) => {
@@ -428,7 +427,7 @@ vtables.byTag['polyline'] = {
     const vs = send(self, 'vertices');
     if (i<0) i = vs.length + i;
     vs[i] = pt;
-    attr(self, 'points', vs.map(v => v.join(',')).join(' '));
+    attr(self, 'points', legiblePts(vs));
   },
   ['isClosed']: () => false,
   ['isCurved']: () => false,
@@ -453,7 +452,8 @@ vtables.byTag['polyline'] = {
     let newTag = null;
     const points = send(self, 'vertices');
     if (points.length === 2) {
-      attr(self, {x1: points[0][0], y1: points[0][1], x2: points[1][0], y2: points[1][1]});
+      const [x1, y1, x2, y2] = legible(...points[0], ...points[1]);
+      attr(self, {x1, y1, x2, y2});
       newTag = 'line';
     }
     if (newTag) {
@@ -470,6 +470,7 @@ vtables.byTag['line'] = {
 
   ['vertices']: (self) => [attrs(self, 'x1', 'y1'), attrs(self, 'x2', 'y2')].map(pt => pt.map(parseFloat)),
   ['vertexAt:put:']: (self, i, [x,y]) => {
+    [x, y] = legible(x, y);
     if (i === 0) attr(self, {x1: x, y1: y});
     else if (i === 1 || i === -1) attr(self, {x2: x, y2: y});
     else throw ['Out of bounds: ', i];
@@ -489,9 +490,8 @@ vtables.byTag['polygon'] = {
       // NB: requires axis-aligned and clockwise starting from top-left
       if (tr[0] - tl[0] < 0) [tl,tr,br,bl] = [tr,tl,bl,br]; // PPT: try hor flip
       if (tl[0] === bl[0] && tr[0] === br[0] && tl[1] === tr[1] && bl[1] === br[1]) { // SMELL exact
-        const params = { x: legible(tl[0]), y: legible(tl[1]),
-          width: legible(tr[0]-tl[0]), height: legible(bl[1]-tl[1]) };
-        attr(self, params);
+        const [x, y, width, height] = legible(tl[0], tl[1], tr[0]-tl[0], bl[1]-tl[1]);
+        attr(self, {x, y, width, height});
         newTag = 'rect';
       }
     }
@@ -516,7 +516,7 @@ vtables.byTag['polygon'] = {
   },
   ['translateBy:']: (self, vec) => {
     const vs = send(self, 'vertices').map(v => vadd(v,vec));
-    attr(self, 'points', vs.map(v => v.join(',')).join(' '));
+    attr(self, 'points', legiblePts(vs));
   },
 }
 
@@ -550,7 +550,8 @@ vtables.byTag['rect'] = {
   },
   ['specialize']: () => null,
   ['topLeft']: self => nums(attrs(self, 'x', 'y')),
-  ['topLeft:']: (self, [x,y]) => {
+  ['topLeft:']: (self, pt) => {
+    const [x, y] = legible(...pt);
     attr(self, {x, y});
   },
   ['translateBy:']: (self, vec) => send(self, 'topLeft:', vadd(send(self, 'topLeft') ,vec)),
@@ -574,7 +575,7 @@ vtables.byTag['rect'] = {
     const wh = attrs(self, 'width', 'height').map(Number);
     createControls(['width-height', vadd(tl,wh), self, (...pos) => {
       const tl = send(self, 'topLeft');
-      const [width,height] = vmax(0,vsub(pos, tl));
+      const [width,height] = legible(...vmax(0,vsub(pos, tl)));
       attr(self, {width, height});
       return vadd(tl, [width,height]);
     }]);
@@ -608,7 +609,7 @@ vtables.byTag['ellipse'] = {
       self = replaceTag(self, 'circle');
       self.removeAttribute('rx');
       self.removeAttribute('ry');
-      attr(self, 'r', rx);
+      attr(self, 'r', legible(rx)[0]);
       return self;
     }
     return null;
@@ -678,14 +679,14 @@ svg_parent.onmouseup = e => {
 function createControls(...specs) {
   for (const [name, [x0,y0], elt, onMove] of specs) {
     const control = svgel('circle', {
-      cx: x0, cy: y0, r: 5, stroke: 'black', fill: 'yellow', class: 'ctl-'+name},
+      cx: legible(x0)[0], cy: legible(y0)[0], r: 5, stroke: 'black', fill: 'yellow', class: 'ctl-'+name},
       elt.parentElement);
     control.onmousedown = e => {
       svg_parent.onmousemove = ({clientX,clientY}) => {
         const pt = new DOMPoint(clientX, clientY);
         const svgUnits = pt.matrixTransform(svg_parent.getScreenCTM().inverse());
         const eltUnits = svgUnits.matrixTransform(elt.parentElement.getCTM().inverse());
-        const [cx,cy] = onMove(eltUnits.x, eltUnits.y);
+        const [cx,cy] = legible(...onMove(eltUnits.x, eltUnits.y));
         attr(e.target, {cx, cy});
       };
       e.preventDefault();

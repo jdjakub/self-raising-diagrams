@@ -74,11 +74,12 @@ whereare = (pts) => pts.forEach(pt=>whereis(pt));
 
 cleardbgpts = () => all('.debug-pt').forEach(pt=>pt.remove());
 
-showpts = pts => pts.map(pt => pt.map(x=>x.toPrecision(3)).join(',')).join(' ');
 
 // Used to ensure no "3.68564e-14" stuff cluttering up the inspector
 // Revisit in future if tiny numbers ever become relevant
 legible = (...nums) => nums.map(n => Math.abs(n) < 0.001 ? 0 : +n.toFixed(3));
+// A list of points as a `points` attribute: "x1,y1 x2,y2 ...", each legible.
+legiblePts = (pts) => pts.map(pt => legible(...pt).join(',')).join(' ');
 
 function isNearIdentity(matrix, eps = 1e-3) {
   const {a, b, c, d} = matrix;
@@ -264,7 +265,7 @@ extractEllipse = function(pathElt) {
   const by = ys[3][2];
   const br = by - cy;
   if (Math.abs(br - r) > 0.01) isEllipse = false; // SMELL espilon
-  if (isEllipse) return {cx, cy, rx: legible(lr), ry: legible(r)};
+  if (isEllipse) { const [ex, ey, erx, ery] = legible(cx, cy, lr, r); return {cx: ex, cy: ey, rx: erx, ry: ery}; }
   else return null;
 }
 
