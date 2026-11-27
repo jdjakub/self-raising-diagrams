@@ -13,14 +13,14 @@ module.exports = [
   { file: 'CamilleNotations/Description of the notation.svg', note: 'Affinity; documentation that loads the engine' },
   { file: 'boxGraph-example.svg', note: 'Mathcha; BoxGraphOM: names and connections' },
 
-  // Magic-red demos (MagicRedNotation; specs/magic-red.spec.js) and classic-layer demos
+  // Magic-red demos (MagicRedNotation; specs/magic-red.spec.js) and demos of the deleted classic layer
   { file: 'magic-red-id-test.svg', note: 'magic-red boxes; #p1 names a Mathcha polygon-tool pentagon (fire 19); its SweetTalk box predates names on whole connectors' },
   { file: 'containment-stress-test.svg', note: 'magic-red boxes, including retired class boxes (reported as errors)' },
-  { file: 'magic-red-errors.svg', note: 'magic-red error cases, one box each, plus code boxes drawn in reverse reading order' },
+  { file: 'magic-red-errors.svg', note: 'magic-red error cases, one box each, plus code boxes drawn in reverse reading order; its #nil box no longer errs (nil stopped being reserved in phase 5)' },
   { file: 'notational-dispatch.svg', note: 'DefaultMetaNotation demo: (:Name)-titled boxes, some naming notations that do not exist yet (fire 2)' },
   { file: 'solid-physics-test-2.svg', note: 'magic-red boxes; code boxes run, but dragging fails until arrow editing exists (fire 6)' },
-  { file: 'hole-carving-test.svg', note: 'its SweetTalk code box has no //! line, so it runs as plain JS and fails (Decision 3); it also uses classic instantiateAll and parses document.documentElement, which the HTML wrapper makes the <html> element' },
-  { file: 'labelGraph-example.svg', note: 'classic TextGraph demo: init() runs but nothing parses it (no OmniMeta notation)' },
+  { file: 'hole-carving-test.svg', note: 'its SweetTalk code box has no //! line, so it runs as plain JS and fails (Decision 3); it also calls instantiateAll and the classic BoxGraph/TextGraph (deleted), and parses document.documentElement, which the HTML wrapper makes the <html> element' },
+  { file: 'labelGraph-example.svg', note: 'TextGraph demo (the classic TextGraph is deleted): init() runs but nothing parses it (no OmniMeta notation)' },
   { file: 'id-vanilla.svg', note: 'the ID object model, a live idea to revive after the cleanup; init() runs, nothing parses it yet' },
 
   // Not diagrams meant to work (fire 9 kept them)
