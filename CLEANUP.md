@@ -137,11 +137,9 @@ One quick call per file. **Decided** by Joel, 2026-11-26:
 - **Confidence**: medium.
 - **Decision**: JOEL. These are your documents.
 
-### 11. README.md is stale
-- **What**: it describes `general-containment.js` and `sweettalk-js-transpiler.js`.
-- **Prediction**: replace it with a short public README: what VVE is, how to open a demo, and links to PRINCIPLES/ARCHITECTURE.
-- **Confidence**: high.
-- **Decision**: JOEL (it's the public face), then agent.
+### 11. README.md is stale (**done**)
+- **Done** (2026-11-27): replaced with a short public README: the idea (Joel's own essay sections, brought up to date), requirements, a table of demos that work with what to type in the console, how a diagram names its notation, magic red boxes, console messaging, `./prepare` for your own diagram, and links to PRINCIPLES/ARCHITECTURE. Dropped: the classic examples (`doAll()`, labelGraph, bitsTable, the blue meta-box) and their screenshots, all describing deleted code; the screenshots stay in `screenshots/`.
+- **What it was**: it described `general-containment.js` and `sweettalk-js-transpiler.js`.
 
 ### 8. Notations keep global, mutable state (**deferred**: Decision 10)
 - **What it was**: `BoardGameNotation` installs `boardPieces`/`boardZones` closures on the *shared* vtable during a parse, which breaks OmniMeta's stateless-grammar rule; and the pipeline keeps global state.

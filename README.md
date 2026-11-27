@@ -1,124 +1,65 @@
-# Project dependencies + installation
-I can't stand web frameworks, or installing things, or restarting local servers after reboot. So, running the examples requires:
-- A modern web browser (tested in Firefox)
-- That's it
-
-Perl is required to compile JSTalk to JS (`JSTalk/jstalk2js.pl`) but it's just an optional sugar layer.
-The shell script `prepare` will insert script references into your SVG file, but you can paste them in manually:
-
-```html
-<script href="./utils.js"></script>
-<script href="./sweettalk-js-transpiler.js"></script>
-<script href="./general-containment.js"></script>
-```
-
-Then, after opening the SVG file., `init()` should work in the browser dev console.
-
 # Self-Raising Diagrams
+
+Draw a diagram in an ordinary vector editor, export it as SVG, and treat it as source code. The **Vector Vision Engine** (VVE) parses the drawing according to visual syntax rules (boxes, arrows, text, containment, colour) and then interprets it. A **self-raising diagram** goes one step further: opened in a browser, it bootstraps itself into a live, interactive app.
+
+## The idea
 A text file is a static medium. Source code is self-raising text: the static text raises itself into a dynamic run-time environment (usually unvisualised).
 
-A vector graphics diagram is a static medium. A self-raising diagram is a generalisation of source code: it raises itself into a dynamic run-time environment, this time with an obvious visualisation.
+A vector graphics diagram is a static medium too. A self-raising diagram is a generalisation of source code: it raises itself into a dynamic run-time environment, this time with an obvious visualisation.
 
-We take advantage of *existing* drawing tools to draw the diagrams, just as we take advantage of *existing* text editors to write code (even to write our own custom syntaxes). This sidesteps the classic trap of having to implement your own (crappy) custom drawing software just to get the precise notational semantics that you want. Imagine if you always had to build your own text editor just to use your domain-specific syntax!
+We take advantage of *existing* drawing tools to draw the diagrams, just as we take advantage of *existing* text editors to write code, even in our own custom syntaxes. This sidesteps the classic trap of having to build your own (crappy) drawing software just to get the precise notational semantics you want. Imagine if you always had to build your own text editor just to use your domain-specific syntax!
 
-We outsource the drawing to drawing experts, and encode dynamic behaviour in the diagram somehow (just like source code somehow encodes the dynamic behaviour in the syntax). The shapes get drawn and placed in software *optimised* for drawing; all the rest is performed by multiple compilation passes from diagram to diagram, or interpretation of the diagram in a run-time environment. *This* is the part that is actually interesting to us as notational engineers - *not* coding line rubberbanding event handlers for the umpteenth time.
+The shapes get drawn and placed in software *optimised* for drawing. Everything else is done by passes from diagram to diagram, or by interpreting the diagram at run time. *That* is the part that is actually interesting to us as notational engineers, *not* coding line-rubberbanding event handlers for the umpteenth time.
 
-It is futile to expect to reinvent Adobe Illustrator in Squeak Smalltalk in order to draw beautiful GUIs. Just use Adobe Illustrator itself to make a beautiful schematic, with embedded instructions for responding to change, and load this into your favourite environment as if it were source code.
+Diagrams in this repository come from [Mathcha](https://www.mathcha.io/editor), Affinity Designer and PowerPoint. Each editor has its own quirks for drawing the same thing; the engine absorbs them, rather than demanding a special editor.
 
-In this project, I draw in [Mathcha.io](https://www.mathcha.io/editor) and output to (horrible) SVG. The SVG shall raise itself into a dynamic web app in the web browser.
+### Between parsing and computer vision
+Self-raising diagrams sit at a sweet spot between the ubiquitous tech of string parsing and the advanced field of computer vision. Parsing a *raster* image of pixels needs sophisticated CV (including AI). But if you draw a diagram in software, the software already knows everything relevant about your shapes, and if it exports a vector format, you can use that directly, with no CV or AI at all. What remains is the daunting, unexplored territory of *diagram parsing*, which this project is charting.
 
-# Between Parsing and Computer Vision
-Self-raising diagrams sit at a "sweet spot" between the ubiquitous tech of string parsing and the advanced field of Computer Vision. Sophisticated  CV (including AI) would be needed to parse *raster* images made of pixels. However, if you're drawing a diagram in computer software, the sofware already knows all the relevant information about your shapes, and if it outputs to a vector format, you can take advantage of it without needing any CV or AI at all! Just a daunting, unexplored territory of *diagram parsing* - which I'm charting in this project.
+## Requirements
+- A modern web browser. Firefox is what we test in.
+- That's it. Diagrams run straight from disk over `file://`: no web server, build step, or install.
 
-(If all goes well, I'll end up with diagrammatic notations for diagram parsing, all the way down.)
+## Try it
+Open one of these SVGs in Firefox. Opening a diagram parses it; the result is left in the console global `semantics`. Open the console (Ctrl+Shift+K) to explore.
 
-# Object vs Meta Graphics
-Some parts of the diagram are object-level: they're part of the intended output. Other parts (perhaps in a designated meta-colour, like blue) are instructions to the next transformation pass to alter the diagram in some way (add stuff, remove stuff, etc). Sorta like macros. Example:
+| Diagram | Drawn in | What to do |
+|---|---|---|
+| `TomasNotations/checkers.svg` | PowerPoint | The rules of checkers, drawn: a legend, a board and move patterns. `send(semantics, 'exportJSForApp')` compiles them to JS. `checkers-turkish.svg` is a variant. |
+| `CamilleNotations/Example — animating a stack.svg` | Affinity Designer | A drawn slideshow script. Run `send(semantics, 'start')`, then click through the animation. |
+| `CamilleNotations/anim-test.svg` | Mathcha | The same animation notation, drawn in a different editor. |
+| `boxGraph-example.svg` | Mathcha | Boxes and arrows as an object graph. `send(semantics, 'asJSOG')` returns linked JS objects. |
+| `notational-dispatch.svg` | Mathcha | Several notations in one diagram, each box naming its own. |
+| `magic-red-id-test.svg` | Mathcha | Red boxes give shapes names and run setup code (see below). |
 
-![Dependency graph of passes in the boxGraph format.](./old-approaches/v1/boxGraph-example.svg)
+`TomasNotations/CheckersApp/index.html` plays checkers from the compiled rules. Unlike the diagrams, it needs a local web server (Firefox won't let one local file read another inside an iframe), for example `python3 -m http.server` from the repository root, then browse to `http://localhost:8000/TomasNotations/CheckersApp/`. Or use Firefox's "Local Mode": Dev Tools > Settings > Local Mode, set a custom domain like `https://checkers.app` to point to the `TomasNotations/CheckersApp/` dir, and navigate to `https://checkers.app/index.html`.
 
-The idea here is: we look for a rectangle whose border is the special meta-colour, and collect the `<text>`s inside it into a JSON object. We use the `format` key to understand which passes understand this diagram (and are safe to run on it). The `labelGraph` format parser will know that the green rectangle is a comment box (to be ignored) by virtue of its specific border colour, and will interpret these shapes differently to `boxGraph`.
+## How a diagram says what it means
+- **It names its notation.** A text with special syntax, like `(:BoardGameNotation)`, anywhere on the page, says which notation reads the whole diagram. A box titled `MOVES (:MoveSpec)` has its interior read by that rule or notation (`MoveSpec`) and the result gets filed as `semantics.MOVES`.
+- **Decoration by default.** Anything not claimed by a notation is decoration.
+- **Magic red boxes** are the escape hatch into JavaScript. A `#D0021B` red box whose text starts with `#` names the shape it sits in (or the shape indicated by its outgoing red line); any other red box is code, run once the diagram has loaded. Both disappear after they have run.
 
-# Outdated instructions
-Currently\[citation needed\], we recognise a simple visual notation of boxes, arrows, and text labels (the "`boxGraph`" format). An arrow is labelled by the text element closest to its origin point. A text element not attached to an arrow may name a nearby box, if it is close enough. Each box means a JS object, and each arrow means a property, with the "obvious" semantics on that. The JS object will have its `name` property set to the box's name if it has one.
-
-![Begin with a de-spatialising pass, ending up with DOM id's set and visual elements added to confirm correctness. Finish with a JS object graph.](./old-approaches/v1/boxes-arrows-labels-overview.svg)
-
-If providing your own SVG file, you need to insert the following into it, below the top svg element:
-
-```html
-<script href="./passes.js"></script>
-<script href="./boxGraph.js"></script>
-or
-<script href="./passes.js"></script>
-<script href="./labelGraph.js"></script>
-```
-
-The `prepare` script will insert this for you. E.g. running `./prepare my-diagram.svg labelGraph` will insert the latter two script references.
-
-This way, the whole thing still works in the `file://` scheme and nobody needs to set up a web server, or remember to restart it after the next reboot, or set up infrastruture to do so automatically...
-
-## Example 1 (boxGraph)
-Open `boxGraph-example.svg` in Firefox. In the Ctrl-Shift-I console, call `doAll()` and see if `objs` encodes the correct names/relationships.
-
-## Example 2 (boxGraph)
-Open `id-simple.svg`. Run `doAll()`. Verify `objs`.
-
-![Demo of a more complex object structure.](./screenshots/demo-id.png)
-
-## Example 3 (labelGraph)
-In a similar but more restricted format, we recognise arrows between text labels. Anything (including arrows or labels) inside a box stroked with the specific "comment" shade of green (one of Mathcha's default colours) will be treated as a comment and ignored. (Finally! Rich text, lines, and shapes in comments! Anything you want!) Also, a box in the specific "meta" shade of blue (another Mathcha default) is expected to contain a JSON property definition of `format`, so we can later pass it to the correct diagram parser.
-
-**NB: I might have broken labelGraph for the time being**
-
-Open `boxGraph-deps.svg`. Run `doAll()`. Verify the generated JS code. (Fun fact: this code was then pasted into `boxGraph.js` to set up its pass dependency graph.)
-
-![Demo of the labelGraph format.](./screenshots/demo-labelGraph.png)
-
-## Example 3 (labelGraph)
-Similarly, `labelGraph-deps.svg` describes the dependencies of the very format parser that understands it. After manually ordering the passes in a list in `labelGraph.js`, I generated the dependency code from the diagram. I then pasted it into `labelGraph.js` to set up its pass dependency graph.
-
-![Demo of the labelGraph format feeding into itself.](./screenshots/demo-labelGraph-own-deps.png)
-
-### Example 4 (dragCircles)
-Testing stuff with embedded code now. Open `drag-circles.svg` and run `doAllGeneric()`. The event handler code visible in the SVG should run and you should be able to drag the circles around. Now *that's* a self-raising diagram.
-
-### Example 5 and 6 (bitsTable)
-Inspired by the ASCII art in [Appendix E of the 2007 VPRI STEPS progress report](https://tinlizzie.org/VPRIPapers/tr2007008_steps.pdf#page=44), providing "executable documentation" of IP and TCP packet headers, here is the Real Thing (though, without the benefits of an OMeta analogue ... yet). Demo for invited talk at PAINT.
-
-![IP packet header diagram](./screenshots/demo-ip-packet.png)
-![TCP packet header diagram](./screenshots/demo-tcp-packet.png)
-
-### Example 7 (svgEdit)
-How hard is it to add basic editing to SVG shapes (i.e. drag path and rect vertices, circle centre+radius)? Modulo selecting the vertex via the console (ha): only about 200 LoC (svgEdit.js). More to come.
-
-### Example 8 (containment-stress-test)
-Moving towards a message-sending architecture where all parsing happens on demand (instead of carefully orchestrated in advance as in `passes.js`). This also allows things like containment testing to be dispatched
-according to the tag of the element, instead of containment being restricted to just rectangles. Run `init()`
-in the console.
-
-![Containment stress test](./screenshots/demo-general-containment.png)
-
-### Example 9 (notational-dispatch)
-A triumph of the message-sending architecture! Default "magic blue" meta-BoxGraph wrapping different notational regions in the same diagram, and indicating the names of notation classes to send `fromRegion:` to in order to unpickle the run-time object represented by each region. The bootstrap code in the magic-red code box demonstrates the Sucrose sugar layer including SweetTalk - see also Example 10. Console:
+## Talking to the diagram
+Every element, including raw DOM elements, understands Smalltalk-style messages sent from the console. Select a shape in the Inspector and type, for example:
 
 ```javascript
-init();
-send(bg1, 'asJSOG'); // JavaScript Object Graph
-send(bg2, 'asJSOG'); // ditto
-send(tg1, 'asJS');   // JS code relative to a function called "arrow"
+send($0, 'containsPt:', [10, 20])
 ```
 
-![Notational Dispatch](./screenshots/demo-notational-dispatch.png)
+## Your own diagram
+Export an SVG from your editor, then run
 
-### Example 10 (hole-carving-test)
-Sucrose is a sugar layer which permits mixing of mood-specific syntaxes via user-defined "holes". These holes may nest. TODO: SweetTalk and Descartes langs in `solid-physics-demo.svg`
-
-```javascript
-init()
+```bash
+./prepare my-diagram.svg
 ```
 
-![Compilation Dispatch](./screenshots/demo-hole-carving-test.png)
+This inserts the engine's `<script>` references and wraps the file so the Inspector highlights what you select. Add your notation's script after the inserted block, and draw a `(:YourNotation)` title on the page.
 
-### Example 11 (solid-physics-test-2)
-Experimenting with visualising live vectors and colliding solid shapes.
+## Further reading
+- [PRINCIPLES.md](PRINCIPLES.md): the ideas, and the design decisions taken so far.
+- [ARCHITECTURE.md](ARCHITECTURE.md): how the engine is built.
+- `principles/`: diagrams of the techniques the engine applies to a document. Their XML snippets show older encodings.
+- `old-approaches/`: earlier versions of the engine, kept for history.
+
+## Licence
+Public domain ([Unlicense](LICENSE)).

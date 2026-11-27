@@ -44,7 +44,8 @@ Augmented Diagrams / Vector Vision Engine (VVE): SVG diagrams drawn in ordinary 
 - `principles/`: diagrams illustrating the core parsing principles. Their XML snippets show pre-canonical encodings (`composite-shape`, `arrow-line`, `is-paragraph`, `data-connects`); ARCHITECTURE.md §4 has the current forms.
 - `old-approaches/`: archive. Read for history only; do not modify.
 - `JSTalk/`: transpiler (`jstalk2js.pl`) and VS Code extension.
-- `issues.txt`: Joel's own issue/idea log. `README.md` is stale (describes `old-approaches`); don't trust it as current.
+- `issues.txt`: Joel's own issue/idea log.
+- `README.md`: the public face: the idea, the demos to open and what to type. Keep its demo table and console examples in step with the code.
 
 ## Testing
 Regression harness in `tests/` (Playwright + Firefox over `file://`; dev-only, nothing at runtime depends on it). Web standards are the ground truth, not a particular browser (PRINCIPLES.md Decisions 2).
