@@ -863,7 +863,6 @@ function learnEditor() {
   return vtables.EditorVocab._parent !== null;
 }
 
-everything = {};
 // Universal entry point; mandatory for all diagrams
 // Bring the diagram up: normalise the document (unless it already is), apply
 // the magic-red setup boxes, then read the diagram with its notation into the
@@ -926,7 +925,7 @@ function initDocument() {
   let elems = send(vocab, 'seedElements');
 
   // Specialise and ID everything
-  elems.forEach((el) => {
+  elems = elems.map((el) => {
     let newEl = el;
     let max_iter = 10; // SMELL arbitrary maximum
     do { // max specialize
@@ -934,10 +933,11 @@ function initDocument() {
       newEl = send(el, 'specialize');
       max_iter--;
     } while (max_iter > 0 && newEl);
-    everything[ send(el, 'id') ] = el;
+    send(el, 'id'); // gives it an auto id if it has none
+    return el;
   });
 
-  elems = Object.values(everything)
+  elems = elems
     .filter(e => !e.parentElement.classList.contains('connector-wrapper'))
     .concat(all('g.connector-wrapper'));
   all('g.connector-wrapper').forEach(g => send(g, 'id')); // Force an ID so containments work

@@ -1637,18 +1637,13 @@ vtables.MagicRedNotation = {
 // source, at, outcome }] in run order, and the scaffolding to remove.
 vtables.MagicRedSetup = {
   // Report the diagram's errors, then give each name to its element. Elements
-  // displaced by a drawn name get a fresh auto id. `everything` is re-keyed.
+  // displaced by a drawn name get a fresh auto id.
   ['applyNames']: (self) => {
     self.errors.forEach(({ message, box, elements }) =>
       console.error('Magic-red box: ' + message, box, ...elements));
     self.warnings.forEach(({ message, element }) => console.warn('Magic-red box: ' + message, element));
     const drawn = new Set(self.names.map(n => n.name));
-    const rename = (el, id) => {
-      const wasKnown = el.id && everything[el.id] === el;
-      if (wasKnown) delete everything[el.id];
-      el.id = id;
-      if (wasKnown) everything[id] = el;
-    };
+    const rename = (el, id) => { el.id = id; };
     self.displaced.forEach(el => {
       let id;
       do id = send(el, 'idPrefix') + (nextId++); while (drawn.has(id) || document.getElementById(id));
@@ -1660,11 +1655,7 @@ vtables.MagicRedSetup = {
   // Delete the ID boxes that worked (with their probes) and every code box.
   // ID boxes with errors stay, to show where the problem is.
   ['removeScaffolding']: (self) => {
-    self.scaffolding.forEach(root => {
-      for (const e of [root, ...root.querySelectorAll('[id]')])
-        if (e.id && everything[e.id] === e) delete everything[e.id];
-      root.remove();
-    });
+    self.scaffolding.forEach(root => root.remove());
   },
 
   // Run each code box at global scope, in reading order. A box that fails is
