@@ -1152,10 +1152,49 @@ vtables['GraphObject'] = {
   ['nodeAt:']: (self, pt) => self.nodes.find(n =>
     send(n, 'signedDistanceToPt:', pt) <= self.epsilonFor(domOf(n))) || null,
 
+  // The nodes an edge's ends touch (null where none), origin first when the
+  // edge is a directed connector. An edge that is a connector's shaft answers
+  // for its whole connector, so the arrowhead decides the order.
   ['connectionsOf:']: (self, edge) => {
     if (edge._connections) return edge._connections;
-    edge._connections = send(edge, 'endpoints').map(pt => send(self, 'nodeAt:', pt));
+    edge._connections = send(edgeConnector(edge), 'endpoints').map(pt => send(self, 'nodeAt:', pt));
     return edge._connections;
+  },
+};
+
+// The connector an edge is drawn with: its g.connector-wrapper, or the edge's
+// own element when it isn't part of one.
+edgeConnector = (edge) => {
+  const el = domOf(edge);
+  return el.closest('g.connector-wrapper') || el;
+};
+
+// What a BoxGraph's results understand, besides the graph's own messages.
+vtables.BoxGraphResults = {
+  _parent: vtables.GraphObject,
+
+  // The graph as linked JS objects: one per box, { name }, plus a property for
+  // each named arrow leaving it, holding the object of the box it points to.
+  // Unnamed boxes are called anon1, anon2, ... in reading order; boxes with
+  // one name share one object; unnamed arrows are left out. A named arrow
+  // must have one head and touch a box at each end.
+  //   objs = send(semantics, 'asJSOG');  objs.A.foo === objs.B
+  ['asJSOG']: (self) => {
+    let anon = 0;
+    const nameOf = new Map(); // drawn box -> name
+    inReadingOrder(self.nodes, domOf).forEach(n => nameOf.set(domOf(n), n.name ?? 'anon' + ++anon));
+    const objs = {};
+    nameOf.forEach(name => objs[name] = { name });
+    for (const edge of self.edges) {
+      if (edge.name === null) continue;
+      if (!send(edgeConnector(edge), 'isDirected'))
+        throw new Error('asJSOG: arrow "' + edge.name + '" needs one head, to say which way it points');
+      const [from, to] = send(self, 'connectionsOf:', edge);
+      if (!from || !to)
+        throw new Error('asJSOG: arrow "' + edge.name + '" must touch a box at each end');
+      objs[nameOf.get(domOf(from))][edge.name] = objs[nameOf.get(domOf(to))];
+    }
+    return objs;
   },
 };
 
@@ -1366,7 +1405,11 @@ vtables.BoxGraphOM = {
   // as edges. Named(_) is passed as a thunk designator so it decorates at the
   // region level (its name-search needs the region cursor, not a candidate focus).
   // Root = BoxGraph, so a region titled `(:BoxGraphOM)` parses as one.
-  ['Root']: (self) => send(self, 'BoxGraph'),
+  ['Root']: (self) => {
+    const graph = send(self, 'BoxGraph');
+    graph.vtable = 'BoxGraphResults';
+    return graph;
+  },
 
   // BoxGraph = Graph(Named(Box), Named(Arrow))
   ['BoxGraph']: (self) => send(self, 'GraphWithVertices:', (self) => send(self, 'Named:', 'Box'),

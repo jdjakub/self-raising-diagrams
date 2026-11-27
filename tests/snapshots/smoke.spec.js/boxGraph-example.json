@@ -29,7 +29,7 @@
   "init": {
     "defined": true,
     "semantics": {
-      "vtable": "GraphObject",
+      "vtable": "BoxGraphResults",
       "keys": 4
     }
   },

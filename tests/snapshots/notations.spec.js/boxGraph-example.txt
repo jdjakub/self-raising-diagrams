@@ -8,3 +8,9 @@
 "foo": line @130,108 78x0 fill=none connects: "A" -> "B"
 "bar": line @70,138 0x88 fill=none connects: "A" -> "C"
 "baz": line @250,128 0x98 fill=none connects: "B" -> "D"
+
+## asJSOG: each object, then its arrows
+A {"name":"A","foo":"-> B","bar":"-> C"}
+B {"name":"B","baz":"-> D"}
+C {"name":"C"}
+D {"name":"D"}

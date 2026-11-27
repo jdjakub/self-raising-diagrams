@@ -172,6 +172,13 @@ test('BoxGraphOM: boxGraph-example.svg', async ({ page }) => {
       }
       out.push(name(e) + ': ' + __el(e.inner) + ' connects: ' + conn);
     });
+    out.push('', '## asJSOG: each object, then its arrows');
+    try {
+      const objs = send(g, 'asJSOG');
+      for (const [key, obj] of Object.entries(objs))
+        out.push(key + ' ' + JSON.stringify(Object.fromEntries(Object.entries(obj)
+          .map(([k, v]) => [k, typeof v === 'object' ? '-> ' + v.name : v]))));
+    } catch (err) { out.push('ERROR ' + err.message); }
     return out;
   });
   expect(textSnapshot(lines)).toMatchSnapshot('boxGraph-example.txt');

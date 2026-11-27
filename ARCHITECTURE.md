@@ -122,6 +122,8 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 
 **CarsNotation** (`cars-notation.jstalk.js`, PowerPoint `cars.svg`; unfinished: on cars.svg it currently finds no cars, see CLEANUP.md fire 15). `Root = Car* RoadPath* Arrow*`. `Car` = a 9-vertex polygon plus exactly 2 circles within 10px (`claimAll:near:within:`). `RoadPath` = a path with stroke-width `1.33333px` plus 10-vertex polygon markers within 2px. Launch: the page title `CARS (:CarsNotation)` (top left, white on the background) makes opening parse it into `semantics`. `CarsApp/` does **not** use it: `cars.html` reads hardcoded ids from the script-free `cars-spin.svg` in an iframe.
 
+**BoxGraphOM** (`omnimeta.jstalk.js`, Mathcha `boxGraph-example.svg`). `Root = Graph(Named(Box), Named(Arrow))`: black rects as boxes, open shafts as arrows, each optionally named. Its result (`BoxGraphResults`, a `GraphObject`) answers `connectionsOf:`, which reads the arrow's whole connector, so a directed arrow gives its origin box first; and `asJSOG`, the graph as linked JS objects (`objs.A.foo === objs.B`; unnamed boxes become `anon1`, ...; unnamed arrows are left out; a named arrow needs one head). Launch: the page title `(:BoxGraphOM)`.
+
 **AnimationNotation** (`CamilleNotations/animation-notation.jstalk.js`; Affinity SVGs, except Mathcha `anim-test.svg`).
 - `Root`: a green (`rgb(45,184,10)`) arrow from a green label names its target element. Red (`rgb(184,10,10)`) boxes each hold a `SeqGraph = Graph(Text, Named(SeqArrow))`; texts can be vertices, so the name-vs-endpoint test is on.
 - Compiles to an `AnimationController` (`byEvent`, `cmdsByState`). Commands: `opacity stroke scale text wait anim`. Events: `click`, `click N`, `Ns`.

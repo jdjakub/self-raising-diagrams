@@ -19,7 +19,7 @@ const REPORT = (grammarName) => {
   const name = (t) => (t && t.name !== null ? JSON.stringify(t.name) : '(unnamed)');
   for (const [title, value] of Object.entries(table)) {
     out.push('  ' + JSON.stringify(title) + ' -> ' + (typeof value === 'string' ? value : typeof value));
-    if (value && value.vtable === 'GraphObject') { // a BoxGraph: its names and connections
+    if (value && value.vtable === 'BoxGraphResults') { // a BoxGraph: its names and connections
       out.push('    boxes: ' + value.nodes.map(name).join(', '));
       value.edges.forEach(e => out.push('    arrow ' + name(e) + ': '
         + send(value, 'connectionsOf:', e).map(name).join(' -> ')));
