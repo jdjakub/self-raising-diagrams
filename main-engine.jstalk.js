@@ -108,13 +108,6 @@ vtables.point = {
   },*/
   ['lineSegments']: (self) => [[self, self]],
   ['vertices']: (self) => [self],
-  ['insideWhichShapes:']: (self, shapes) =>
-    shapes.filter(s => ⟦s containsPt: self⟧).sort(inTopToBottomOrder),
-  ['pickFrom:']: (self, shapes) => {
-    shapes = ⟦self insideWhichShapes: shapes⟧;
-    if (shapes.length > 0) return shapes[0];
-    else return nilElem;
-  },
   ['closestPointOn:']: (self, shape) => ⟦shape closestPtToPt: self⟧,
 };
 
@@ -203,11 +196,6 @@ vtables.domNode = {
     parentRoot = parentRoot.querySelector('g.shape-interior') || parentRoot;
     const myRoot = ⟦self localRoot⟧;
     parentRoot.appendChild(myRoot);
-  },
-  ['atPoint:pickFrom:']: (self, pt, shapes) => ⟦pt pickFrom: shapes.filter(s => s !== self)⟧,
-  ['connectors']: (self) => {
-    if (self.dataset.connectors) return setAttrToArray(self.dataset.connectors).map(byId);
-    return [];
   },
   ['isArrowhead']: (self) => false,
   ['onClick:']: (self, handler) => { self.onclick = handler; },
@@ -388,18 +376,6 @@ vtables.byTag['path'] = {
   ['endpoints']: (self) => {
     if (⟦self isClosed⟧) return [];
     return [ ⟦self pointAtFrac: 0⟧, ⟦self pointAtFrac: 1⟧ ];
-  },
-  ['connections']: (self) => {
-    if (self.dataset.connects) return self.dataset.connects.split(' ').map(byId);
-    if (self.dataset.origin && self.dataset.target
-      && self.dataset.origin !== 'nil' && self.dataset.target !== 'nil')
-      return [self.dataset.origin, self.dataset.target].map(byId);
-    const endpoints = ⟦self endpoints⟧;
-    const connections = endpoints.map(pt => ⟦self atPoint: pt pickFrom: Object.values(everything)⟧);
-    self.dataset.connects = connections.map(c => ⟦c id⟧).join(' ');
-    const myId = ⟦self id⟧;
-    connections.forEach(e => addSetAttr(e.dataset, 'connectors', myId))
-    return connections;
   },
   // Normalisation marks each head .connector-head: the path itself (Affinity),
   // or the <g> around it (Mathcha).
@@ -725,7 +701,6 @@ vtables.byTag['g'] = {
   _parent: vtables.domNode,
 
   ['idPrefix']: (self) => {
-    if (self.classList.contains('is-paragraph')) return 'par'; // TODO deprecate
     if (self.classList.contains('text-wrapper')) return 't';
     if (self.classList.contains('connector-wrapper')) return 'a';
     else return 'g';
@@ -837,92 +812,6 @@ similarShapes = function(sh1, sh2) {
 // c endpoints -> [p1, p2]
 // c connections -> [el1, el2]
 // c origin/target -> el or null
-
-// === MATHCHA ARROW SUPPORT ===
-
-/* In DOMMeta terms, a Mathcha arrow is recognised something like:
-  * g .arrow-line {
-      path .connection .real :shaft ,
-      ( g { path } :head1 ) ? ,
-      ( g { path } :head2 ) ?
-    }
-  But remember: we also have "fat arrows". Generally, any shape can
-  be parsed as a connector: just determine the two endpoints.
-  However, such "generalised connector" behaviour should probably not
-  live in Path.
-
-  Anyway. If there's an arrowhead, its tip is the endpoint, and the
-  shaft will be cut short for aesthetic reasons. So if we just rely
-  on the shaft path, it'll be a bit too short.
-
-  Arrowhead pivots around its tip; convenient convention. Its g
-  transform has these columns: [look back], [look left], [tip pos].
-  That is, the first col points opposite the head direction, and the
-  second points left. Not the convention I would pick but OK.
-
-  mathcha head = g transform=(col:back col:left col:tip) => ({fwd: neg(back), tip: tip})
-  mathcha shaft = path .connection .real
-  -- but here we probs want path or any "specialization subclass" eg polyline, line
-
-  arrow endpoints = targetPt:t originPt:o => [o,t]
-                  | head:h1 head:h2 ~head => [h1.tip, h2.tip]
-                  | shaft:s => ⟦s endpoints⟧
-
-  arrow targetPt = head:h ~head => h.tip
-  arrow originPt = head:h ~head shaft:s => {
-      const eps = ⟦s endpoints⟧;
-      const ds = eps.map(p => |p-h.tip|);
-      return eps[ds[0] < ds[1] ? 1 : 0]; // get the "opposite" path endpoint to the head
-    }
-*/
-
-vtables.byTag['path']['target'] = (self) => {
-  if (self.dataset.target) return byId(self.dataset.target);
-  let target = nilElem;
-  const targetPt = ⟦self targetPt⟧;
-  const originPt = ⟦self originPt⟧;
-  self.dataset.origin = 'nil';
-  self.dataset.target = 'nil';
-  if (originPt) {
-    const origin = ⟦self atPoint: originPt pickFrom: Object.values(everything)⟧;
-    if (origin) {
-      self.dataset.origin = ⟦origin id⟧;
-      addSetAttr(origin.dataset, 'connectors', ⟦self id⟧);
-    }
-  }
-  if (targetPt) {
-    target = ⟦self atPoint: targetPt pickFrom: Object.values(everything)⟧;
-    if (target) {
-      self.dataset.target = ⟦target id⟧;
-      addSetAttr(target.dataset, 'connectors', ⟦self id⟧);
-    }
-  }
-  return target;
-}
-
-vtables.byTag['path']['origin'] = (self) => {
-  if (self.dataset.origin) return byId(self.dataset.origin);
-  ⟦self target⟧;
-  return byId(self.dataset.origin);
-}
-
-// Classic layer: a connector's shaft answers for its connector (the
-// g.connector-wrapper around it), with null where the connector has no
-// direction, as the classic callers above expect. A path outside any connector
-// has no direction either.
-const connectorOf = (path) => path.parentElement?.matches('g.connector-wrapper')
-  ? path.parentElement : null;
-
-vtables.byTag['path']['isDirected'] = (self) => {
-  const c = connectorOf(self);
-  return c !== null && ⟦c isDirected⟧;
-};
-
-vtables.byTag['path']['originPt'] = (self) =>
-  ⟦self isDirected⟧ ? ⟦connectorOf(self) originPt⟧ : null;
-
-vtables.byTag['path']['targetPt'] = (self) =>
-  ⟦self isDirected⟧ ? ⟦connectorOf(self) targetPt⟧ : null;
 
 // Update a named visual vector arrow, or init if applicable.
 // BROKEN (CLEANUP.md fire 6): this edits the raw Mathcha structure, which

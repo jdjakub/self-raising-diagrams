@@ -196,18 +196,6 @@ addSetAttr = function(obj, prop, newItem) {
     obj[prop] += newItem + ' ';
 }
 
-setAttrHas = function(obj, prop, item) {
-  return obj[prop] === undefined || obj[prop].indexOf(' '+item+' ') !== -1;
-}
-
-removeFromSetAttr = function(obj, prop, item) {
-  obj[prop] = obj[prop].replace(' '+item+' ', ' ');
-}
-
-setAttrToArray = function(setAttr) {
-  return setAttr ? setAttr.trim().split(' ') : [];
-}
-
 // Mathcha SVG outputs simple shapes as paths and multiline text as separate text elements...
 // Gotta recognise basic shapes. Computer Vector Vision
 const CMD_ARITY = { M:2, m:2, L:2, l:2, C:6, c:6, Q:4, q:4, S:4, s:4, T:2, t:2 };
