@@ -1568,7 +1568,7 @@ vtables.MagicRedNotation = {
       const m = /^#(\S*)$/.exec(ib.text);
       if (!m) { report('an ID box must hold one #name, with no spaces, and nothing else', box); continue; }
       const name = m[1];
-      if (name === '' || name === 'nil') { report(`"#${name}" can't be used as a name`, box); continue; }
+      if (name === '') { report(`"#${name}" can't be used as a name`, box); continue; }
       if (ib.joins) { report(`#${name}'s probe line joins two ID boxes`, box, ib.joins); continue; }
       if (ib.probes.length > 1) {
         report(`#${name} has ${ib.probes.length} probe lines; at most one is allowed`, box, ...ib.probes.map(p => p.probe));

@@ -40,10 +40,6 @@
     },
     {
       "kind": "console.error",
-      "text": "Magic-red box: \"#nil\" can't be used as a name JSHandle@node"
-    },
-    {
-      "kind": "console.error",
       "text": "Magic-red box: #floating is in no shape and has no probe line JSHandle@node"
     },
     {

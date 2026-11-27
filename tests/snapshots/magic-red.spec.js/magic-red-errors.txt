@@ -1,11 +1,11 @@
 ## names applied
   #good -> rect @11,11 100x70 fill=rgb(255, 255, 255)  (container)
   #r1 -> rect @131,11 80x70 fill=rgb(255, 255, 255)  (container)
+  #nil -> rect @320,10 100x70 fill=rgb(255, 255, 255)  (container)
   #line -> connector 310,220 -> 410,220  (via probe)
   #label -> text "hello"  (via probe)
 ## diagram errors
   class boxes are retired; add classes from a code box instead  [box ".cool"]
-  "#nil" can't be used as a name  [box "#nil"]
   #floating is in no shape and has no probe line  [box "#floating"]
   #left's probe line joins two ID boxes  [box "#left"]
   #right's probe line joins two ID boxes  [box "#right"]
@@ -26,7 +26,6 @@
 ## red elements left
   rect @246,21 35x20 fill=rgb(255, 255, 255) "#first"
   rect @241,51 60x20 fill=rgb(255, 255, 255) "#second"
-  rect @335,25 35x25 fill=rgb(255, 255, 255) "#nil"
   rect @35,130 35x20 fill=rgb(255, 255, 255) "#twin"
   rect @125,130 35x20 fill=rgb(255, 255, 255) "#twin"
   rect @200,120 60x20 fill=rgb(255, 255, 255) "#floating"

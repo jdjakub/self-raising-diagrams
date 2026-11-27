@@ -13,7 +13,7 @@
   clipPath: 1
   defs: 1
   ellipse: 12
-  g: 814
+  g: 813
   path: 26
   polygon: 78
   rect: 255
@@ -1394,4 +1394,3 @@
                 <text fill="#385723" font-family="Calibri,Calibri_MSFontService,sans-serif" font-size="13.34" font-weight="400" x="1144.18" y="2040"> "REGULAR_JUMP"
       <g class="text-wrapper" data-string="COMBINATIONS (:CombosSpec)" id=auto>
         <text font-family="Calibri,Calibri_MSFontService,sans-serif" font-size="20" font-weight="700" x="748.67" y="1569"> "COMBINATIONS (:CombosSpec)"
-  <g id="nil">

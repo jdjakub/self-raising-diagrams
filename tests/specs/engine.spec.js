@@ -28,10 +28,11 @@ test('a shape group whose first child is whitespace still answers encloses:', as
   expect(events).toEqual([]);
 });
 
-test('opening an already normalised file keeps a single <g id="nil">', async ({ page }) => {
-  await openFixture(page, 'TomasNotations/checkers-normalized.svg'); // opening runs init()
+// The classic layer's empty <g id="nil"> placeholder is gone (CLEANUP phase 5).
+test('normalising adds no <g id="nil">', async ({ page }) => {
+  await openFixture(page, 'TomasNotations/checkers.svg'); // opening runs init()
   const count = await page.evaluate(() => document.querySelectorAll('[id="nil"]').length);
-  expect(count).toBe(1);
+  expect(count).toBe(0);
 });
 
 // Hard requirement 1: send works on any raw DOM element selected in the console.

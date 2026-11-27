@@ -882,18 +882,12 @@ function init() {
   return count;
 }
 
-// The empty <g id="nil"> that classic code (nilElem) uses for "no shape".
-// Kept in the document, once: a normalised file already has it.
-function ensureNil() {
-  nilElem = byId('nil') || svgel('g', {id: 'nil'});
-}
-
 // init() up to the parse. Returns the number of elements it normalised, or
 // null when the file was already normalised (then it does nothing else).
 // Unless the file is already normalised, learnEditor() must have recognised
 // the editor first (init() sees to it).
 function initDocument() {
-  if (svg_parent.dataset.normalized) { ensureNil(); return null; }
+  if (svg_parent.dataset.normalized) return null;
 
   // The XML conventions of the editor learnEditor() recognised.
   const vocab = { vtable: vtables.EditorVocab };
@@ -927,7 +921,6 @@ function initDocument() {
   
   ⟦vocab init⟧; // Normalize shapes/connectors/text exported under different editors' encodings
   svg_parent.dataset.normalized = true;
-  ensureNil(); // after the vocab, whose tidying deletes empty <g>s
 
   // First, gather all exported shapes and text.
   let elems = ⟦vocab seedElements⟧;
