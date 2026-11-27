@@ -30,7 +30,7 @@ for file in "$@"; do
 
   PREFIX="$prefix" perl -0777 -i -pe '
     my $p = $ENV{PREFIX};
-    my @engine = qw(dispatch utils bracket-hole-carving lang-sweettalk lang-descartes dom-vtables omnimeta);
+    my @engine = qw(dispatch utils bracket-hole-carving lang-sweettalk lang-descartes dom-vtables omnimeta normalize);
     my $names = join "|", map { quotemeta } (@engine, "main-engine", "general-containment", "probe");
 
     # Drop engine script tags already present, each with its own line.

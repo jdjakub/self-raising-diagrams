@@ -8,6 +8,7 @@
 	<script href="../lang-descartes.js"></script>
 	<script href="../dom-vtables.js"></script>
 	<script href="../omnimeta.js"></script>
+	<script href="../normalize.js"></script>
     <script href="./animation-notation.js"/>
     <rect id="Example---animating-a-stack" serif:id="Example — animating a stack" x="0" y="0" width="1064" height="795" style="fill:none;"/>
     <g transform="matrix(24,0,0,24,346.976,58.068)">

@@ -8,6 +8,7 @@
 	<script href="../lang-descartes.js"></script>
 	<script href="../dom-vtables.js"></script>
 	<script href="../omnimeta.js"></script>
+	<script href="../normalize.js"></script>
     <script href="./animation-notation.js"/>
     <rect id="Description-of-the-notation" serif:id="Description of the notation" x="0" y="0" width="1641" height="1080" style="fill:none;"/>
     <g id="Description-of-the-notation1" serif:id="Description of the notation">

@@ -13,6 +13,7 @@
 	<script href="../lang-descartes.js"></script>
 	<script href="../dom-vtables.js"></script>
 	<script href="../omnimeta.js"></script>
+	<script href="../normalize.js"></script>
 	<script href="./animation-notation.js"></script>
         
         

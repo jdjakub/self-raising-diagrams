@@ -28,6 +28,10 @@
     {
       "href": "./omnimeta.js",
       "exists": true
+    },
+    {
+      "href": "./normalize.js",
+      "exists": true
     }
   ],
   "init": {

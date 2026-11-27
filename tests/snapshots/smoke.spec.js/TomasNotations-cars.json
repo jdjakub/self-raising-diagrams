@@ -30,6 +30,10 @@
       "exists": true
     },
     {
+      "href": "../normalize.js",
+      "exists": true
+    },
+    {
       "href": "./cars-notation.js",
       "exists": true
     }

@@ -263,7 +263,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 - The test command in AGENTS.md.
 - A uniform launch (fire 2, **done**): opening a demo runs it up to `semantics`, so "run this demo" is scriptable.
 - Possibly a hook that runs `compile-jstalk` and the harness before a commit.
-- Splitting `main-engine` by role (approved 2026-11-27, scope B: the cut runs through omnimeta too). **In progress**: main-engine is now `dispatch` (sending; loaded first) and `dom-vtables` (what DOM elements understand). Next: `normalize`, taking `init()` from dom-vtables and the arrow recognisers, editor vocabularies and load listener from omnimeta.
+- Splitting `main-engine` by role (**done**, 2026-11-27; scope B, so the cut ran through omnimeta too). main-engine is now `dispatch` (sending; loaded first) and `dom-vtables` (what DOM elements understand); `init()` went to the new `normalize`, with the arrow recognisers, editor vocabularies and load listener from omnimeta. Behaviour is unchanged: the only snapshot changes are the script lists. Diagrams outside the repo that load `main-engine.js` need `./prepare` again. Re-preparing also gave the HTML wrapper to the last three scripted SVGs without it (magic-red-errors, magic-red-id-test, solid-physics-test-2).
 
 ## Checked and fine
 - All five generated `.js` files match their `.jstalk.js` sources.

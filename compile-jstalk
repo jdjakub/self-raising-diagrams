@@ -2,6 +2,7 @@
 perl JSTalk/jstalk2js.pl < dispatch.jstalk.js > dispatch.js
 perl JSTalk/jstalk2js.pl < dom-vtables.jstalk.js > dom-vtables.js
 perl JSTalk/jstalk2js.pl < omnimeta.jstalk.js > omnimeta.js
+perl JSTalk/jstalk2js.pl < normalize.jstalk.js > normalize.js
 perl JSTalk/jstalk2js.pl < TomasNotations/board-game-notation.jstalk.js > TomasNotations/board-game-notation.js
 perl JSTalk/jstalk2js.pl < TomasNotations/cars-notation.jstalk.js > TomasNotations/cars-notation.js
 perl JSTalk/jstalk2js.pl < CamilleNotations/animation-notation.jstalk.js > CamilleNotations/animation-notation.js

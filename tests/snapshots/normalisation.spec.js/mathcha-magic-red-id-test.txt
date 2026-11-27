@@ -17,7 +17,7 @@
   polygon: 1
   polyline: 3
   rect: 4
-  script: 7
+  script: 8
   svg: 1
   text: 20
 
@@ -30,6 +30,7 @@
   <script href="./lang-descartes.js">
   <script href="./dom-vtables.js">
   <script href="./omnimeta.js">
+  <script href="./normalize.js">
   <g class="shapes-region" style="stroke: green; fill: none;">
     <g class="boundary-wrapper">
       <polygon class="boundary-shape" id=auto points=" 440,10 440,120 300,230 20,230 220,10" style="stroke: rgb(0, 0, 0); stroke-width: 1px; fill: rgb(255, 255, 255); fill-opacity: 1;">

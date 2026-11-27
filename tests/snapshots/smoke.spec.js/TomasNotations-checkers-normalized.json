@@ -30,6 +30,10 @@
       "exists": true
     },
     {
+      "href": "../normalize.js",
+      "exists": true
+    },
+    {
       "href": "./board-game-notation.js",
       "exists": true
     }

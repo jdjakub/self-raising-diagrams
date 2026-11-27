@@ -17,7 +17,7 @@
   path: 26
   polygon: 78
   rect: 255
-  script: 8
+  script: 9
   svg: 1
   text: 133
 
@@ -30,6 +30,7 @@
   <script href="../lang-descartes.js">
   <script href="../dom-vtables.js">
   <script href="../omnimeta.js">
+  <script href="../normalize.js">
   <script href="./board-game-notation.js">
   <defs>
     <clipPath id="clip0">

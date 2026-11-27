@@ -12,7 +12,7 @@
   line: 3
   path: 3
   rect: 4
-  script: 7
+  script: 8
   svg: 1
   text: 8
 
@@ -25,6 +25,7 @@
   <script href="./lang-descartes.js">
   <script href="./dom-vtables.js">
   <script href="./omnimeta.js">
+  <script href="./normalize.js">
   <g class="shapes-region" style="stroke: black; fill: none;">
     <g class="boundary-wrapper">
       <rect class="boundary-shape" height="80" id=auto style="stroke-width: 1px; stroke: rgb(0, 0, 0); fill: rgb(255, 255, 255); fill-opacity: 1;" width="90" x="50" y="68">

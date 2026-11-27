@@ -3,11 +3,11 @@
 Implementation map of VVE. Read PRINCIPLES.md for the ideas. Mapped by static reading of the code at `d92680c`; **nothing here has been run in Firefox**. Markers: **[inferred]** = deduced, not confirmed from code; **[stale]** = code that no longer agrees with the rest of the system.
 
 ## 1. Load order and globals
-SVGs load plain scripts via `<script href>` in this order (see `prepare`): `dispatch.js` → `utils.js` → `bracket-hole-carving.js` → `lang-sweettalk.js` → `lang-descartes.js` → `dom-vtables.js` → `omnimeta.js` → optional notation file (e.g. `TomasNotations/board-game-notation.js`). Everything is a bare global. `utils.js` sets `svg_parent` to the first `<svg>` at load time. Its `all(selector)` (and `some`, built on it), which the vocabularies and much else use, never returns anything inside `<defs>`: clip paths and patterns are resources, never shapes (CLEANUP.md fire 22); `<defs>` itself is reached with `querySelector`. `./prepare FILE.svg` inserts that standard block after the root `<svg>` (paths `./` or `../` by the file's folder), and wraps the file in `<!DOCTYPE html><html><body>` so the Inspector highlights elements (issues.txt, "POST-PROCESSING"); running it again replaces the engine scripts and keeps a diagram's own. Every SVG with scripts has the standard block; those `prepare` has touched, and the collaborator SVGs, have the wrapper. Inside a wrapped file `document.documentElement` is the `<html>` element, not the `<svg>`.
+SVGs load plain scripts via `<script href>` in this order (see `prepare`): `dispatch.js` → `utils.js` → `bracket-hole-carving.js` → `lang-sweettalk.js` → `lang-descartes.js` → `dom-vtables.js` → `omnimeta.js` → `normalize.js` → optional notation file (e.g. `TomasNotations/board-game-notation.js`). Everything is a bare global. `utils.js` sets `svg_parent` to the first `<svg>` at load time. Its `all(selector)` (and `some`, built on it), which the vocabularies and much else use, never returns anything inside `<defs>`: clip paths and patterns are resources, never shapes (CLEANUP.md fire 22); `<defs>` itself is reached with `querySelector`. `./prepare FILE.svg` inserts that standard block after the root `<svg>` (paths `./` or `../` by the file's folder), and wraps the file in `<!DOCTYPE html><html><body>` so the Inspector highlights elements (issues.txt, "POST-PROCESSING"); running it again replaces the engine scripts and keeps a diagram's own. Every SVG with scripts has the standard block and the wrapper; the script-free ones (`principles/`, design notes, the apps' iframe skins) have neither. Inside a wrapped file `document.documentElement` is the `<html>` element, not the `<svg>`.
 
-**Opening runs `init()`, which ends by parsing the diagram (§4 step 7); nothing else runs automatically.** No SVG has inline script or `onload`: omnimeta.js adds a `load` listener. The parse leaves its result in the console global `semantics`, and the user starts the app by hand with `send(semantics, 'start')` or whatever the notation offers (§7). `dom-vtables.js` does install one live handler at load: `svg_parent.onmouseup`, which shows drag handles (`exposeGeometryControls`) when global `tool === 'select'`.
+**Opening runs `init()`, which ends by parsing the diagram (§4 step 7); nothing else runs automatically.** No SVG has inline script or `onload`: normalize.js adds a `load` listener. The parse leaves its result in the console global `semantics`, and the user starts the app by hand with `send(semantics, 'start')` or whatever the notation offers (§7). `dom-vtables.js` does install one live handler at load: `svg_parent.onmouseup`, which shows drag handles (`exposeGeometryControls`) when global `tool === 'select'`.
 
-`init()` lives in dom-vtables but needs the editor vocabularies, which live in **omnimeta.js**. SVGs that don't load omnimeta.js cannot run `init()` (§8).
+Each file has one job: `dispatch` sends messages (§2); `dom-vtables` says what DOM elements understand (§3); `omnimeta` is the matching engine, the notation base classes, MagicRed and BoxGraph (§5, §6); `normalize` brings a diagram up on open: `init()`, the arrow recognisers and the editor vocabularies (§4). Until 2026-11-27 dispatch, the DOM vtables and `init()` were one file, `main-engine`, and the vocabularies sat in omnimeta.
 
 ## 2. Dispatch (`dispatch.jstalk.js`)
 - `send(recv, 'a:', x, 'b:', y)` joins keywords → `sendNoKw(recv, 'a:b:', x, y)`.
@@ -20,7 +20,7 @@ SVGs load plain scripts via `<script href>` in this order (see `prepare`): `disp
 
 ## 3. Vtable hierarchy
 ```
-DOM (dom-vtables)                      OmniMeta (omnimeta + notation files)
+DOM (dom-vtables)                      OmniMeta (omnimeta, normalize*, notation files)
 geometric                              OmniMeta
 ├─ point            ([x,y] arrays)     ├─ SeqSubstrate ─ CharGrammar ─ NumberGrammar
 └─ domNode                             │  │                └ PathDataGrammar ─ PowerpointArrowPath
@@ -39,14 +39,16 @@ Polygon (computed, no DOM)                  ├─ DefaultMetaNotation ─ Board
                                          AbstractArrowhead ─ MathchaArrowhead
 EditorVocab ─ (set by learnEditor) MathchaVocab | AffinityVocab | PowerpointVocab
 ```
+*In normalize: `EditorVocab` and the three vocabularies, and the arrow recognisers (`HeadShaftArrow`, `MathchaArrow`, `MathchaHeadShaftRules`, `PowerpointArrow`, `PowerpointArrowPath`, `AffinityArrowPath`, and the shaft and arrowhead wrappers). Everything else in the right-hand column is in omnimeta or a notation file.
+
 The tag chain is the "maximal specialisation" ladder: each `specialize` returns a replacement element with a more specific tag, or null. Examples: straight `path` → `polygon`/`polyline`; 4-point `polygon` → `rect` (axis-aligned, corners TL,TR,BR,BL, with a horizontal-flip retry for PowerPoint); 2-point `polyline` → `line`; curved `path` → `ellipse` → `circle`. A path with several sub-polygons becomes a `<g>` of polygons. A curved `<path>` that stays a path measures distances against its curve cut into 16 straight pieces per segment (`flattenPathToSegs` in utils.js, cached per element and `d`), not against its bounding box; arcs still fall back to the bounding box.
 
 Only `init()` uses `EditorVocab`, via `{vtable: EditorVocab}`; notations never see it, since everything after normalisation reads only the canonical form.
 
-## 4. Pipeline: `init()` (dom-vtables, end of file; runs on open)
+## 4. Pipeline: `init()` (`normalize.jstalk.js`; runs on open)
 1. Unless the file is already normalised, `learnEditor()` picks the editor from `data-exported-from`, or by guessing: `svg.role-diagram-draw-area` means Mathcha; the `serif` namespace means Affinity; `<defs>` means PowerPoint. It then points `EditorVocab._parent` at that vocabulary. If no editor is recognised (e.g. `empty-console.svg`, a console sandbox with no drawing), `init()` logs a note and stops: nothing is normalised or parsed.
 2. If `svg[data-normalized]` is set, stop (the file was already normalised).
-3. **Vocab `init`** (omnimeta.js) rewrites the editor's XML into canonical forms:
+3. **Vocab `init`** (normalize.js) rewrites the editor's XML into canonical forms:
    - Closed: `g.boundary-wrapper > (.boundary-shape, g.shape-interior)`
    - Open, directed (exactly one arrowhead): `g.connector-wrapper[data-origin-pt, data-target-pt, data-origin-out, data-target-out] > (.connector-shaft, .connector-head)`
    - Open, symmetric (no heads, or two; PRINCIPLES.md Decision 4): `g.connector-wrapper.is-symmetric[data-end-pts, data-end-outs] > (.connector-shaft, .connector-head{0,2})`. Each attribute holds two space-separated `x,y` values, paired by position; their order means nothing. Only Mathcha produces this form: the Affinity and PowerPoint importers recognise one-headed arrows only, and leave plain lines as ordinary shapes.
@@ -67,7 +69,7 @@ Only `init()` uses `EditorVocab`, via `{vtable: EditorVocab}`; notations never s
 
 7. **Parse** (`parseDiagram`, omnimeta.js; PRINCIPLES.md Decision 5). Runs even when step 2 stopped early. The page title is any `(:Name)` text that isn't within `nameEpsilon` outside a region shape (`DefaultMetaNotation pageTitlesIn:`); its notation, or `DefaultMetaNotation` when there is none, is sent `fromDocument`, which sets the console global `semantics`. Two page titles, or one naming no notation, are reported and leave `semantics` null. The result answers messages through a results vtable that the notation names (`resultsVtable`, attached by `resultsFrom:` as a hidden, non-enumerable `vtable`, unless the result already has one): `NotationResults` (`start` does nothing), `MetaNotationResults` (`start` starts each region that understands it, in parse order), `BoardGameResults` (`exportJSForApp`); AnimationNotation's `AnimationController` has its own (`start` = `beginSlideshow`). Nothing runs until `send(semantics, 'start')`.
 
-`init()` is `initDocument()` (steps 1–6) followed by step 7. omnimeta.js adds a `load` listener that runs `init()` once every script has loaded, so opening an SVG that loads omnimeta.js brings it up; `init()` runs once per load (PRINCIPLES.md Decision 10): running it again in the same page is not supported.
+`init()` is `initDocument()` (steps 1–6) followed by step 7. normalize.js adds a `load` listener that runs `init()` once every script has loaded, so opening an SVG with the standard script block brings it up; `init()` runs once per load (PRINCIPLES.md Decision 10): running it again in the same page is not supported.
 
 Other PRINCIPLES.md entries: **connector attachment** = `GraphObject connectionsOf:` (reads the whole connector, so a directed one gives its origin first) and `elementAt:matching:`. **Arrowhead direction** = `HeadShaftArrow` + `AbstractArrowShaft orientWith:` (the shaft end nearer the head tip is the target). **Stringification** = vocab `init` (`data-string`). **Magic red** = step 6.
 
