@@ -11,7 +11,7 @@ module.exports = [
   { file: 'CamilleNotations/Example — animating a stack.svg', note: 'Affinity; AnimationNotation' },
   { file: 'CamilleNotations/anim-test.svg', note: 'Mathcha; AnimationNotation' },
   { file: 'CamilleNotations/Description of the notation.svg', note: 'Affinity; documentation that loads the engine' },
-  { file: 'boxGraph-example.svg', note: 'Mathcha; BoxGraphOM: names and connections' },
+  { file: 'boxGraph-example.svg', note: 'Mathcha; BoxGraph: names, connections, asJSOG' },
 
   // Magic-red demos (MagicRedNotation; specs/magic-red.spec.js) and demos of the deleted classic layer
   { file: 'magic-red-id-test.svg', note: 'magic-red boxes; #p1 names a Mathcha polygon-tool pentagon (fire 19); its SweetTalk box predates names on whole connectors' },

@@ -1399,15 +1399,15 @@ isNotation = (vt) => {
 // A vtable's name, given the name or the vtable itself.
 vtableName = (vt) => typeof vt === 'string' ? vt : Object.keys(vtables).find(k => vtables[k] === vt);
 
-// BoxGraph (OmniMeta version)
-//   bg = match(vtables.BoxGraphOM, regionElt, 'Root')
-vtables.BoxGraphOM = {
+// BoxGraph: boxes and arrows, each optionally named (boxGraph-example.svg).
+//   bg = match(vtables.BoxGraph, regionElt, 'Root')
+vtables.BoxGraph = {
   _parent: vtables.NotationGrammar,
 
   // notation: boxes (optionally named) as vertices, arrows (optionally named)
   // as edges. Named(_) is passed as a thunk designator so it decorates at the
   // region level (its name-search needs the region cursor, not a candidate focus).
-  // Root = BoxGraph, so a region titled `(:BoxGraphOM)` parses as one.
+  // Root = BoxGraph, so a region titled `(:BoxGraph)` parses as one.
   ['Root']: (self) => {
     const graph = ⟦self BoxGraph⟧;
     graph.vtable = 'BoxGraphResults';

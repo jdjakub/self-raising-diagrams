@@ -152,13 +152,13 @@ test('AnimationNotation: CamilleNotations/anim-test.svg', async ({ page }) => {
   expect(textSnapshot(lines)).toMatchSnapshot('anim-test.txt');
 });
 
-// ── BoxGraphOM ───────────────────────────────────────────────────────────────
+// ── BoxGraph ───────────────────────────────────────────────────────────────
 
-test('BoxGraphOM: boxGraph-example.svg', async ({ page }) => {
+test('BoxGraph: boxGraph-example.svg', async ({ page }) => {
   await openFixture(page, 'boxGraph-example.svg');
   const lines = await inPage(page, () => {
-    const g = semantics; // page title (:BoxGraphOM)
-    if (!g) return ['BoxGraphOM parse failed'];
+    const g = semantics; // page title (:BoxGraph)
+    if (!g) return ['BoxGraph parse failed'];
     const name = (nt) => (nt.name === null ? '(unnamed)' : JSON.stringify(nt.name));
     const out = ['## boxes'];
     g.nodes.forEach((n) => out.push(name(n) + ': ' + __el(n.inner)));

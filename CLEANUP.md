@@ -259,7 +259,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 - BoxGraph's `asJSOG` was first ported to BoxGraphOM (`send(semantics, 'asJSOG')`), and `GraphObject connectionsOf:` now reads an arrow's whole connector, so a directed arrow gives its origin first. TextGraph's `asJS` was dropped: there is no OmniMeta TextGraph (notational-dispatch's `(:TextGraph)` title is the reminder).
 - Deleted: GraphNotation, Labeller (and its magenta label lines), LabelledGraph, BoxGraph, TextGraph; the shaft's classic `target`/`origin`/`connections` and the caches they wrote (`data-origin`, `-target`, `-connects`, `-connectors`); `connectors`, `atPoint:pickFrom:`, `pickFrom:`, `insideWhichShapes:`; the shaft-level `isDirected`/`originPt`/`targetPt` (ask the connector); the `.is-paragraph` id prefix; the `<g id="nil">` placeholder (so `nil` is an ordinary name; magic-red-errors' `#nil` box now names its rect); the global `everything`.
 - Kept on purpose: `vupd`, `exposeGeometryControls`, `createControls` and `tool` (arrow and geometry editing, fire 6); the `e(...)` console helper; the commented-out ID object model (fire 9); `VertexGrammar`; geometry messages no code sends (the console may).
-- Joel plans to rename BoxGraphOM to BoxGraph now that the name is free.
+- Afterwards BoxGraphOM was renamed BoxGraph, in the code and in the titles of boxGraph-example and notational-dispatch (edited in the exported SVGs, single text runs). Fire entries above keep the old name, as it was then.
 
 **Phase 6: agent-friendliness (low-hanging fruit)**:
 - The test command in AGENTS.md.
