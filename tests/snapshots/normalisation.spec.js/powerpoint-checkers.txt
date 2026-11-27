@@ -17,17 +17,18 @@
   path: 26
   polygon: 78
   rect: 255
-  script: 7
+  script: 8
   svg: 1
   text: 133
 
 ## tree
 <svg data-normalized="true" height="2268" overflow="scroll" width="2646" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <script href="../dispatch.js">
   <script href="../utils.js">
   <script href="../bracket-hole-carving.js">
   <script href="../lang-sweettalk.js">
   <script href="../lang-descartes.js">
-  <script href="../main-engine.js">
+  <script href="../dom-vtables.js">
   <script href="../omnimeta.js">
   <script href="./board-game-notation.js">
   <defs>

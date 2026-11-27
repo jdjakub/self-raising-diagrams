@@ -6,11 +6,12 @@
         background: transparent;
         fill: none;
 ">
+	<script href="./dispatch.js"></script>
 	<script href="./utils.js"></script>
 	<script href="./bracket-hole-carving.js"></script>
 	<script href="./lang-sweettalk.js"></script>
 	<script href="./lang-descartes.js"></script>
-	<script href="./main-engine.js"></script>
+	<script href="./dom-vtables.js"></script>
 	<script href="./omnimeta.js"></script>
         
         

@@ -12,17 +12,18 @@
   line: 3
   path: 3
   rect: 4
-  script: 6
+  script: 7
   svg: 1
   text: 8
 
 ## tree
 <svg data-normalized="true" height="301.47" style="         width:916.47px;         height:301.47px;         background: transparent;         fill: none; " width="916.47" x="0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" y="0">
+  <script href="./dispatch.js">
   <script href="./utils.js">
   <script href="./bracket-hole-carving.js">
   <script href="./lang-sweettalk.js">
   <script href="./lang-descartes.js">
-  <script href="./main-engine.js">
+  <script href="./dom-vtables.js">
   <script href="./omnimeta.js">
   <g class="shapes-region" style="stroke: black; fill: none;">
     <g class="boundary-wrapper">

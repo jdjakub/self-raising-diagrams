@@ -17,17 +17,18 @@
   polygon: 1
   polyline: 3
   rect: 4
-  script: 6
+  script: 7
   svg: 1
   text: 20
 
 ## tree
 <svg data-normalized="true" height="407.1" style="         width:678.33px;         height:407.1px;         background: #FFF;         fill: none; " width="678.33" x="0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" y="0">
+  <script href="./dispatch.js">
   <script href="./utils.js">
   <script href="./bracket-hole-carving.js">
   <script href="./lang-sweettalk.js">
   <script href="./lang-descartes.js">
-  <script href="./main-engine.js">
+  <script href="./dom-vtables.js">
   <script href="./omnimeta.js">
   <g class="shapes-region" style="stroke: green; fill: none;">
     <g class="boundary-wrapper">

@@ -12,8 +12,9 @@
 # over file:// with no web server (hard requirement 5).
 #
 # Safe to run again: engine scripts already in the file (and the retired
-# general-containment.js and probe.js) are replaced, while a diagram's own
-# scripts, such as ./board-game-notation.js, are kept after the block.
+# main-engine.js, general-containment.js and probe.js) are replaced, while a
+# diagram's own scripts, such as ./board-game-notation.js, are kept after
+# the block.
 
 set -euo pipefail
 
@@ -29,8 +30,8 @@ for file in "$@"; do
 
   PREFIX="$prefix" perl -0777 -i -pe '
     my $p = $ENV{PREFIX};
-    my @engine = qw(utils bracket-hole-carving lang-sweettalk lang-descartes main-engine omnimeta);
-    my $names = join "|", map { quotemeta } (@engine, "general-containment", "probe");
+    my @engine = qw(dispatch utils bracket-hole-carving lang-sweettalk lang-descartes dom-vtables omnimeta);
+    my $names = join "|", map { quotemeta } (@engine, "main-engine", "general-containment", "probe");
 
     # Drop engine script tags already present, each with its own line.
     s{^[ \t]*<script\s+href="(?:\.\.?/)+(?:$names)\.js"\s*(?:/>|>\s*</script>)[ \t]*\n?}{}mg;

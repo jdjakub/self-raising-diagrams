@@ -1,7 +1,7 @@
 /*
   OmniMeta — a substrate-neutral OMeta engine in the VVE vtable/send style.
 
-  Depends on (already loaded from main-engine / utils): `send`, `sendNoKw`, `vtables`.
+  Depends on (already loaded from dispatch / utils): `send`, `sendNoKw`, `vtables`.
 
   NAMING SCHEME (suffix tracks structural role — does the vtable own a cursor type?):
     OmniMeta      the engine: universal combinators + the cursor protocol.

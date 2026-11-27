@@ -2,6 +2,10 @@
   "file": "magic-red-errors.svg",
   "scripts": [
     {
+      "href": "./dispatch.js",
+      "exists": true
+    },
+    {
       "href": "./utils.js",
       "exists": true
     },
@@ -18,7 +22,7 @@
       "exists": true
     },
     {
-      "href": "./main-engine.js",
+      "href": "./dom-vtables.js",
       "exists": true
     },
     {

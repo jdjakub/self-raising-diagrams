@@ -14,18 +14,19 @@
   path: 1
   polygon: 16
   rect: 10
-  script: 7
+  script: 8
   svg: 1
   text: 44
   tspan: 3
 
 ## tree
 <svg data-normalized="true" height="795" style="fill-rule:evenodd;clip-rule:evenodd;stroke-miterlimit:1.5;" version="1.1" viewBox="0 0 1064 795" width="1064" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" xmlns:serif="http://www.serif.com/" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <script href="../dispatch.js">
   <script href="../utils.js">
   <script href="../bracket-hole-carving.js">
   <script href="../lang-sweettalk.js">
   <script href="../lang-descartes.js">
-  <script href="../main-engine.js">
+  <script href="../dom-vtables.js">
   <script href="../omnimeta.js">
   <script href="./animation-notation.js">
   <g class="text-wrapper" data-string="Example: animating a stack (:AnimationNotation)" id=auto>

@@ -122,7 +122,7 @@ One quick call per file. **Decided** by Joel, 2026-11-26:
 | `boxGraph-bootstrap.svg/.js` (older copy of the engine; overwrites `vtables`) | moved to `old-approaches/v3/` |
 | `svgEdit.svg/.js` (superseded by `exposeGeometryControls`) | moved to `old-approaches/v3/` |
 | `solid-physics-test.svg` (v1; v2 supersedes it) | moved to `old-approaches/v3/` |
-| `id-vanilla.svg` + commented-out ID object model at the end of main-engine | keep both: a live idea, to be made to work once the cleanup is over and feature work starts; broken until then |
+| `id-vanilla.svg` + commented-out ID object model (then at the end of main-engine, now of `dispatch.jstalk.js`) | keep both: a live idea, to be made to work once the cleanup is over and feature work starts; broken until then |
 | `music.svg` | keep: Tomas's sketch of a music-staff notation, not a working demo but a muse to code against for its unusual notation. Its scripts stay; fire 13 points it at `main-engine.js` instead of the missing `general-containment.js` |
 | `tmp.svg` | deleted ("tmp" means deletable) |
 | `hole-carving-test.svg`, `labelGraph-example.svg` | keep, fix scripts (fire 13); already in the harness |
@@ -263,7 +263,7 @@ Each step is one small commit (or a few) on its own branch. You read the summary
 - The test command in AGENTS.md.
 - A uniform launch (fire 2, **done**): opening a demo runs it up to `semantics`, so "run this demo" is scriptable.
 - Possibly a hook that runs `compile-jstalk` and the harness before a commit.
-- Splitting `main-engine` by role (dispatch / geometry vtables / pipeline). That's an architectural change, so it gets a plan first.
+- Splitting `main-engine` by role (approved 2026-11-27, scope B: the cut runs through omnimeta too). **In progress**: main-engine is now `dispatch` (sending; loaded first) and `dom-vtables` (what DOM elements understand). Next: `normalize`, taking `init()` from dom-vtables and the arrow recognisers, editor vocabularies and load listener from omnimeta.
 
 ## Checked and fine
 - All five generated `.js` files match their `.jstalk.js` sources.

@@ -3,23 +3,24 @@
 Implementation map of VVE. Read PRINCIPLES.md for the ideas. Mapped by static reading of the code at `d92680c`; **nothing here has been run in Firefox**. Markers: **[inferred]** = deduced, not confirmed from code; **[stale]** = code that no longer agrees with the rest of the system.
 
 ## 1. Load order and globals
-SVGs load plain scripts via `<script href>` in this order (see `prepare`): `utils.js` → `bracket-hole-carving.js` → `lang-sweettalk.js` → `lang-descartes.js` → `main-engine.js` → `omnimeta.js` → optional notation file (e.g. `TomasNotations/board-game-notation.js`). Everything is a bare global. `utils.js` sets `svg_parent` to the first `<svg>` at load time. Its `all(selector)` (and `some`, built on it), which the vocabularies and much else use, never returns anything inside `<defs>`: clip paths and patterns are resources, never shapes (CLEANUP.md fire 22); `<defs>` itself is reached with `querySelector`. `./prepare FILE.svg` inserts that standard block after the root `<svg>` (paths `./` or `../` by the file's folder), and wraps the file in `<!DOCTYPE html><html><body>` so the Inspector highlights elements (issues.txt, "POST-PROCESSING"); running it again replaces the engine scripts and keeps a diagram's own. Every SVG with scripts has the standard block; those `prepare` has touched, and the collaborator SVGs, have the wrapper. Inside a wrapped file `document.documentElement` is the `<html>` element, not the `<svg>`.
+SVGs load plain scripts via `<script href>` in this order (see `prepare`): `dispatch.js` → `utils.js` → `bracket-hole-carving.js` → `lang-sweettalk.js` → `lang-descartes.js` → `dom-vtables.js` → `omnimeta.js` → optional notation file (e.g. `TomasNotations/board-game-notation.js`). Everything is a bare global. `utils.js` sets `svg_parent` to the first `<svg>` at load time. Its `all(selector)` (and `some`, built on it), which the vocabularies and much else use, never returns anything inside `<defs>`: clip paths and patterns are resources, never shapes (CLEANUP.md fire 22); `<defs>` itself is reached with `querySelector`. `./prepare FILE.svg` inserts that standard block after the root `<svg>` (paths `./` or `../` by the file's folder), and wraps the file in `<!DOCTYPE html><html><body>` so the Inspector highlights elements (issues.txt, "POST-PROCESSING"); running it again replaces the engine scripts and keeps a diagram's own. Every SVG with scripts has the standard block; those `prepare` has touched, and the collaborator SVGs, have the wrapper. Inside a wrapped file `document.documentElement` is the `<html>` element, not the `<svg>`.
 
-**Opening runs `init()`, which ends by parsing the diagram (§4 step 7); nothing else runs automatically.** No SVG has inline script or `onload`: omnimeta.js adds a `load` listener. The parse leaves its result in the console global `semantics`, and the user starts the app by hand with `send(semantics, 'start')` or whatever the notation offers (§7). `main-engine.js` does install one live handler at load: `svg_parent.onmouseup`, which shows drag handles (`exposeGeometryControls`) when global `tool === 'select'`.
+**Opening runs `init()`, which ends by parsing the diagram (§4 step 7); nothing else runs automatically.** No SVG has inline script or `onload`: omnimeta.js adds a `load` listener. The parse leaves its result in the console global `semantics`, and the user starts the app by hand with `send(semantics, 'start')` or whatever the notation offers (§7). `dom-vtables.js` does install one live handler at load: `svg_parent.onmouseup`, which shows drag handles (`exposeGeometryControls`) when global `tool === 'select'`.
 
-`init()` lives in main-engine but needs the editor vocabularies, which live in **omnimeta.js**. SVGs that don't load omnimeta.js cannot run `init()` (§8).
+`init()` lives in dom-vtables but needs the editor vocabularies, which live in **omnimeta.js**. SVGs that don't load omnimeta.js cannot run `init()` (§8).
 
-## 2. Dispatch (`main-engine.jstalk.js`, top)
+## 2. Dispatch (`dispatch.jstalk.js`)
 - `send(recv, 'a:', x, 'b:', y)` joins keywords → `sendNoKw(recv, 'a:b:', x, y)`.
 - `sendNoKw` picks the vtable: `recv.tagName` → `vtables.byTag[tagName]`, or `vtables.domNode` for a tag with no entry of its own; a 2-element Array → `vtables.point`; `recv.vtable` as a string → `vtables[name]`, otherwise the object itself. A receiver with none of these (a text node, `null`, a plain object) gets `vtables.none`, which understands nothing.
 - `sendNoKwFrom` walks `_parent` until it finds the selector. If nothing does, it re-sends `doesNotUnderstand:` with `[selector, ...args]`. If that is missing too, it throws `[recv, " didn't understand: ", ...]`.
 - Super: `needsSuper(fn)` marks a method. It then gets `supr` first, which re-sends starting from the parent of the vtable where the method was found.
 - Wrappers (`NamedThing`, `MathchaArrowShaft`, ...) are `{vtable, dom|elt|inner, ...}`. Their `doesNotUnderstand:` passes the message on to the wrapped element, so geometry messages reach the DOM.
 - Tags with their own `byTag` entry: `path polyline line polygon rect ellipse circle text tspan g`. Every other element (`<svg>`, `<html>`, `<defs>`, `<script>`, ...) answers the generic `domNode` messages (`id`, and geometry where the browser can measure it), so hard requirement 1 holds for any element. A message nobody understands always ends in the "didn't understand" error, never a TypeError.
+- Also in `dispatch.jstalk.js`, as both are about sending: the `e(...)` console helper, which compiles and runs a SweetTalk/Descartes one-liner, and the commented-out ID object model, an alternative dispatch kept as a live idea (§8, id-vanilla).
 
 ## 3. Vtable hierarchy
 ```
-DOM / geometry (main-engine)           OmniMeta (omnimeta + notation files)
+DOM (dom-vtables)                      OmniMeta (omnimeta + notation files)
 geometric                              OmniMeta
 ├─ point            ([x,y] arrays)     ├─ SeqSubstrate ─ CharGrammar ─ NumberGrammar
 └─ domNode                             │  │                └ PathDataGrammar ─ PowerpointArrowPath
@@ -42,7 +43,7 @@ The tag chain is the "maximal specialisation" ladder: each `specialize` returns 
 
 Only `init()` uses `EditorVocab`, via `{vtable: EditorVocab}`; notations never see it, since everything after normalisation reads only the canonical form.
 
-## 4. Pipeline: `init()` (main-engine, end of file; runs on open)
+## 4. Pipeline: `init()` (dom-vtables, end of file; runs on open)
 1. Unless the file is already normalised, `learnEditor()` picks the editor from `data-exported-from`, or by guessing: `svg.role-diagram-draw-area` means Mathcha; the `serif` namespace means Affinity; `<defs>` means PowerPoint. It then points `EditorVocab._parent` at that vocabulary. If no editor is recognised (e.g. `empty-console.svg`, a console sandbox with no drawing), `init()` logs a note and stops: nothing is normalised or parsed.
 2. If `svg[data-normalized]` is set, stop (the file was already normalised).
 3. **Vocab `init`** (omnimeta.js) rewrites the editor's XML into canonical forms:
@@ -137,7 +138,7 @@ All three are `NotationGrammar` subclasses (BoardGameNotation via `DefaultMetaNo
 | notational-dispatch | Mathcha | `DefaultMetaNotation`: boxes titled `(:BoxGraph)`, `(:TextGraph)`, `(:ActiveButton)` | the two BoxGraph boxes parse (their names and connections are in the snapshot); the TextGraph and ActiveButton boxes report errors, kept as reminders: they have no OmniMeta notation |
 | hole-carving-test | Mathcha | SweetTalk holes, meta-dispatch, `asJS` | its SweetTalk code box lacks a `//!` line, so it runs as plain JS and fails; it also calls `instantiateAll` and the classic BoxGraph/TextGraph, all deleted |
 | solid-physics-test-2 | Mathcha | SweetTalk+Descartes, `Polygon intersectWith:`, `vupd` vector arrows, ID boxes naming connectors | code boxes run; dragging fails until arrow editing exists (CLEANUP fire 6) |
-| id-vanilla | Mathcha | the ID object model (commented-out code at the end of main-engine, kept): a live idea, to be revived after the cleanup | `init()` runs, nothing parses it yet |
+| id-vanilla | Mathcha | the ID object model (commented-out code at the end of `dispatch.jstalk.js`, kept): a live idea, to be revived after the cleanup | `init()` runs, nothing parses it yet |
 | music | Mathcha | Tomas's sketch of a music-staff notation: a muse to code against, not a working demo | its red box holds `#button` plus code, reported as a bad ID box |
 | empty-console | none | console sandbox: loads every script so Joel can experiment in the console; not a diagram, not meant to parse | `init()` recognises no editor and leaves the page alone |
 | rect-controls-wiring-diagram, solid-physics-test-2-theory, CamilleNotations/Extra ideas | — | design notes | |

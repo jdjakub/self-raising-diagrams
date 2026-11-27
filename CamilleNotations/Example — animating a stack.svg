@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html><body><!-- HTML wrapper added to guarantee Element Inspector highlights -->
 <svg width="1064" height="795" viewBox="0 0 1064 795" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-miterlimit:1.5;">
-    <script href="../utils.js"/>
-	<script href="../bracket-hole-carving.js"/>
-	<script href="../lang-sweettalk.js"/>
-	<script href="../lang-descartes.js"/>
-	<script href="../main-engine.js"/>
-	<script href="../omnimeta.js"/>
+	<script href="../dispatch.js"></script>
+	<script href="../utils.js"></script>
+	<script href="../bracket-hole-carving.js"></script>
+	<script href="../lang-sweettalk.js"></script>
+	<script href="../lang-descartes.js"></script>
+	<script href="../dom-vtables.js"></script>
+	<script href="../omnimeta.js"></script>
     <script href="./animation-notation.js"/>
     <rect id="Example---animating-a-stack" serif:id="Example — animating a stack" x="0" y="0" width="1064" height="795" style="fill:none;"/>
     <g transform="matrix(24,0,0,24,346.976,58.068)">

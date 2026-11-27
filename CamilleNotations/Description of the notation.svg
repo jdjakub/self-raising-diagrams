@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html><body><!-- HTML wrapper added to guarantee Element Inspector highlights -->
 <svg width="1641" height="1080" viewBox="0 0 1641 1080" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
-    <script href="../utils.js"></script>
+	<script href="../dispatch.js"></script>
+	<script href="../utils.js"></script>
 	<script href="../bracket-hole-carving.js"></script>
 	<script href="../lang-sweettalk.js"></script>
 	<script href="../lang-descartes.js"></script>
-	<script href="../main-engine.js"></script>
-    <script href="../omnimeta.js"></script>
+	<script href="../dom-vtables.js"></script>
+	<script href="../omnimeta.js"></script>
     <script href="./animation-notation.js"/>
     <rect id="Description-of-the-notation" serif:id="Description of the notation" x="0" y="0" width="1641" height="1080" style="fill:none;"/>
     <g id="Description-of-the-notation1" serif:id="Description of the notation">

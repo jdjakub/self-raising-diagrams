@@ -36,7 +36,8 @@ Augmented Diagrams / Vector Vision Engine (VVE): SVG diagrams drawn in ordinary 
 - Code meant for pasting into the browser console (examples in comments, debugging snippets) uses compiled JS (no JSTalk) and bare top-level assignments (no `const`/`let`/`var`), so it can be re-pasted.
 
 ## Repo map
-- `main-engine.jstalk.js`: dispatch (`send` etc.), DOM/geometry vtables and the `init()` pipeline. The classic notation layer that used to live here (GraphNotation, Labeller, BoxGraph, TextGraph, ...) is deleted; all notations are OmniMeta. (Formerly `general-containment`; only archived SVGs still load that name.)
+- `dispatch.jstalk.js`: message sending (`send`, `sendNoKw`, super-sends, the `vtables` root); hard requirement 1 lives here. Loaded first. Also the `e(...)` console helper and the commented-out ID object model.
+- `dom-vtables.jstalk.js`: what DOM elements understand: the per-tag shape vtables, the canonical-form messages on `<g>` (connectors, text and boundary wrappers), points and bare `Polygon`s, drag-handle editing, and the `init()` pipeline. Together with `dispatch` this was `main-engine` (and before that `general-containment`); only archived SVGs still load those names. The classic notation layer that used to live there (GraphNotation, Labeller, BoxGraph, TextGraph, ...) is deleted; all notations are OmniMeta.
 - `omnimeta.jstalk.js`: OmniMeta, the substrate-neutral OMeta for DOM/vector matching, plus what `init()` needs from it: the editor vocabularies (MathchaVocab, AffinityVocab, PowerpointVocab) and MagicRedNotation (magic-red ID and code boxes). An SVG must load `omnimeta.js` for `init()` to work.
 - `utils.js`: geometry and DOM helpers; sets `svg_parent` at load.
 - `lang-sweettalk.js`, `lang-descartes.js`, `bracket-hole-carving.js`: the textual DSL stack. `sweettalk.ometa` and `descartes.ometa.txt` are reference grammars only; nothing loads them.
