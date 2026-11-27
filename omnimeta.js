@@ -759,7 +759,8 @@ hasRule = (recv, sel) => {
 // claimed node is opaque (the outer notation never sees inside it). This is the
 // substrate that `X*` claim-stars run on for region notations (Graph, etc.).
 //
-// Ported from main-engine's GraphNotation>>findIn:matching:excluding:, with two
+// Ported from the classic GraphNotation>>findIn:matching:excluding: (deleted
+// with the classic layer, CLEANUP phase 5), with two
 // faithful details preserved:
 //   • node-opacity: a matched shape's contained subtree is not searched.
 //   • the DOM Shape Protocol wrapper-hop: shapes sit inside a wrapper <g>, so a
