@@ -13,6 +13,6 @@
 ## warnings
 ## code boxes, in run order
   "byId('c1').style.fill = 'cyan';" -> ok
-  "//! {[ SweetTalk ]}" -> connector 290,190 -- 410,170 (symmetric)  didn't understand:  connections connections
+  "//! {[ SweetTalk ]}" -> ok
 ## red elements left
   connector 270,340 -> 270,370

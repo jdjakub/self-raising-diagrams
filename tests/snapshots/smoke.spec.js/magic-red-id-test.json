@@ -41,10 +41,5 @@
       "keys": 0
     }
   },
-  "events": [
-    {
-      "kind": "console.error",
-      "text": "Magic-red code box \"//! {[ SweetTalk ]}\" at 240,300 failed: Array"
-    }
-  ]
+  "events": []
 }

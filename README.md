@@ -46,6 +46,8 @@ Every element, including raw DOM elements, understands Smalltalk-style messages 
 send($0, 'containsPt:', [10, 20])
 ```
 
+Select an arrow (its outer `<g>`) and `send($0, 'connections')` answers what its two ends touch, as the notation it is drawn in sees it.
+
 ## Your own diagram
 Export an SVG from your editor, then run
 

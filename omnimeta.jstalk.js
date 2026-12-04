@@ -1152,17 +1152,20 @@ vtables.NotationGrammar = {
 // already bound; connection resolution is lazy per edge and cached. This is the
 // "semantic face" of the notation — distinct from the grammar face above.
 vtables['GraphObject'] = {
-  ['nodeAt:']: (self, pt) => self.nodes.find(n =>
-    ⟦n signedDistanceToPt: pt⟧ <= self.epsilonFor(domOf(n))) || null,
+  // The innermost node at pt, within the notation's tolerance (PRINCIPLES
+  // Decision 11's rule, over this graph's nodes only); null if none.
+  ['nodeAt:']: (self, pt) => {
+    const nodeOf = new Map(self.nodes.map(n => [domOf(n), n]));
+    const hit = thingsAt(pt, [...nodeOf.keys()], e => self.epsilonFor(e))[0];
+    return hit ? nodeOf.get(hit) : null;
+  },
 
   // The nodes an edge's ends touch (null where none), origin first when the
   // edge is a directed connector. An edge that is a connector's shaft answers
-  // for its whole connector, so the arrowhead decides the order.
-  ['connectionsOf:']: (self, edge) => {
-    if (edge._connections) return edge._connections;
-    edge._connections = ⟦edgeConnector(edge) endpoints⟧.map(pt => ⟦self nodeAt: pt⟧);
-    return edge._connections;
-  },
+  // for its whole connector, so the arrowhead decides the order. Also what a
+  // connector drawn in this graph's region answers to `connections`.
+  ['connectionsOf:']: (self, edge) =>
+    ⟦edgeConnector(edge) endpoints⟧.map(pt => ⟦self nodeAt: pt⟧),
 };
 
 // The connector an edge is drawn with: its g.connector-wrapper, or the edge's
@@ -1306,6 +1309,7 @@ vtables.DefaultMetaNotation = {
   // Rule of this notation first, then a notation; undefined (reported) on failure.
   ['parseRegion:']: (self, r) => {
     const interior = ⟦r.box interior⟧;
+    regionResults.set(interior, null); // until it parses
     let result;
     try {
       if (hasRule(self, r.name)) result = match(self.vtable, interior, r.name);
@@ -1327,6 +1331,7 @@ vtables.DefaultMetaNotation = {
       ⟦self report: 'does not parse as ' + r.name region: r⟧;
       return undefined;
     }
+    regionResults.set(interior, result);
     return result;
   },
 
@@ -1356,6 +1361,20 @@ vtables.MetaNotationResults = {
     for (const result of Object.values(self))
       if (result && hasRule(result, 'start')) ⟦result start⟧;
   },
+};
+
+// Each titled region's parse result, by its interior: null while parsing or if it
+// failed. A cache of the parse (PRINCIPLES Decision 6), never the document.
+regionResults = new WeakMap();
+
+// The result of the notation in force where `el` is drawn (PRINCIPLES
+// Decision 11): the innermost titled region around it (null if that region
+// failed to parse), else the whole diagram's (`semantics`, null before the
+// parse). A stopgap for region-contextual dispatch (CLEANUP.md fire 25).
+notationResultFor = (el) => {
+  for (let a = el.parentElement; a; a = a.parentElement)
+    if (regionResults.has(a)) return regionResults.get(a);
+  return window.semantics || null;
 };
 
 // `"TITLE (:Name)" at x,y`, for error messages.

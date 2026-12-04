@@ -622,11 +622,14 @@ vtables.byTag['g'] = {
     if (self.classList.contains('connector-wrapper')) return 'a';
     else return 'g';
   },
-  ['containsPt:']: (self, pt) => {
+  // A text counts as its bounding box, never its glyphs (PRINCIPLES Decision
+  // 11): a point in the hole of an O, or between two lines, is inside it.
+  ['containsPt:']: needsSuper((supr, self, pt) => {
+    if (self.classList.contains('text-wrapper')) return ⟦super containsPt: pt⟧;
     for (let c of [...self.children])
       if (⟦c containsPt: pt⟧) return true;
     return false;
-  },
+  }),
   ['encloses:']: needsSuper((supr, self, other) =>
     self.classList.contains('text-wrapper') ? ⟦super encloses: other⟧
     : self.firstElementChild && ⟦self.firstElementChild encloses: other⟧ // Assumes wrapped shape
@@ -678,6 +681,19 @@ vtables.byTag['g'] = {
     const closest_seg = closest_line_seg_to_pt(pt, segs);
     return closest_pt_on_line_seg(pt, ...closest_seg);
   },
+  // What this connector joins, as the notation in force where it is drawn
+  // sees it (PRINCIPLES Decision 11): one thing per end, or null, in the order
+  // of `endpoints` (so a directed connector gives its origin's first). The
+  // notation is the innermost titled region's, else the page title's; if that
+  // one doesn't answer connectionsOf:, or nothing has been parsed yet, the
+  // background context answers from geometry alone.
+  //   send($0, 'connections')
+  ['connections']: (self) => {
+    if (!self.matches('.connector-wrapper')) throw 'Not a connector';
+    const context = typeof notationResultFor === 'function' ? notationResultFor(self) : null;
+    const answers = context && hasRule(context, 'connectionsOf:');
+    return ⟦(answers ? context : backgroundContext) connectionsOf: self⟧;
+  },
   ['isIncidentOn:']: (self, other) => {
     if (!self.matches('.connector-wrapper')) throw 'Not a connector';
     // Symmetric in the two ends, so it works for both kinds of connector
@@ -725,10 +741,39 @@ similarShapes = function(sh1, sh2) {
   return true;
 }
 
-// Of a connector (open path) c, we must be able to ask:
-// c endpoints -> [p1, p2]
-// c connections -> [el1, el2]
-// c origin/target -> el or null
+// ── What is drawn at a point (PRINCIPLES Decision 11) ───────────────────────
+// The drawn things in `candidates` that contain `pt`, or come within
+// epsFor(thing) of it, innermost first: deepest in the containment tree, and
+// at equal depth the nearer. A connector is a very thin filled shape (a point
+// in its drawn stroke is inside it); a text is its bounding box.
+thingsAt = (pt, candidates, epsFor) => candidates
+  .map(thing => ({ thing, d: ⟦thing signedDistanceToPt: pt⟧ }))
+  .filter(hit => hit.d <= epsFor(hit.thing))
+  .sort((a, b) => depthOf(b.thing) - depthOf(a.thing) || a.d - b.d)
+  .map(hit => hit.thing);
+
+// Every drawn thing inside `scope`: closed shapes, connectors (whole, not their
+// shafts and heads) and texts; never resources in <defs>.
+drawnThingsIn = (scope) =>
+  [...scope.querySelectorAll('.boundary-shape, g.connector-wrapper, g.text-wrapper')]
+    .filter(e => !e.parentElement.closest('g.connector-wrapper') && !e.closest('defs'));
+
+vtables.domNode['thingsAt:'] = (self, pt) =>
+  thingsAt(pt, drawnThingsIn(self), () => ⟦backgroundContext touchEpsilon⟧);
+
+// The background context: what connectors join when no notation says
+// otherwise, read from geometry alone. Each end joins the innermost thing
+// within 3px of it, leaving out the connector's own parts; null if none.
+// Nothing is kept: it is worked out afresh whenever asked.
+vtables.BackgroundContext = {
+  ['touchEpsilon']: () => 3,
+  ['connectionsOf:']: (self, connector) => {
+    const others = drawnThingsIn(svg_parent).filter(t => !connector.contains(t));
+    const eps = ⟦self touchEpsilon⟧;
+    return ⟦connector endpoints⟧.map(pt => thingsAt(pt, others, () => eps)[0] || null);
+  },
+};
+backgroundContext = { vtable: 'BackgroundContext' };
 
 // Update a named visual vector arrow, or init if applicable.
 // BROKEN (CLEANUP.md fire 6): this edits the raw Mathcha structure, which
