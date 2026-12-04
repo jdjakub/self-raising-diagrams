@@ -133,8 +133,8 @@ function initDocument() {
   });
 
   // Now the magic-red setup scaffolding (PRINCIPLES Decision 3): read every
-  // red box first, then apply the drawn names, delete the scaffolding, and
-  // run the code boxes. See MagicRedNotation in omnimeta.js.
+  // red box first, then apply the drawn names, delete the ID boxes that
+  // worked, and run the code boxes (which stay). See MagicRedNotation in omnimeta.js.
   magicRed = send({ vtable: 'MagicRedNotation' }, 'fromRegion:', svg_parent);
   send(magicRed, 'applyNames');
   send(magicRed, 'removeScaffolding');

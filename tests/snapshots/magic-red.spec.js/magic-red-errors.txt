@@ -12,6 +12,7 @@
   #dangling's probe line touches nothing at its far end  [box "#dangling"]
   #twoProbes has 2 probe lines; at most one is allowed  [box "#twoProbes"]
   #onTwo's probe line touches more than one thing at its far end  [box "#onTwo"]
+  an ID box must hold one #name, with no spaces, and nothing else  [box "#two words"]
   one element is given 2 names: #first #second  [box "#first"]
   one element is given 2 names: #first #second  [box "#second"]
   #twin is drawn 2 times  [box "#twin"]
@@ -39,4 +40,10 @@
   connector 110,280 -- 80,250 (symmetric)
   rect @200,280 60x20 fill=rgb(255, 255, 255) "#onTwo"
   connector 230,230 -- 230,280 (symmetric)
+  rect @160,330 80x20 fill=rgb(255, 255, 255) "order = ['A'];"
+  rect @260,330 100x20 fill=rgb(255, 255, 255) "order.push('B');"
+  rect @160,360 200x40 fill=rgb(255, 255, 255) "order.push('C1'); / order.push('C2');"
+  rect @160,410 200x20 fill=rgb(255, 255, 255) "throw 'deliberate';"
   rect @370,390 40x20 fill=rgb(255, 255, 255) ".cool"
+  rect @160,440 200x40 fill=rgb(255, 255, 255) "//! {[ SweetTalk ]}\norder.push({[ #good ]}.id);"
+  rect @450,20 80x30 fill=rgb(255, 255, 255) "#two words"

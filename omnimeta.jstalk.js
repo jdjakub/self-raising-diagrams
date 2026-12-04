@@ -1460,6 +1460,7 @@ vtables.BoxGraph = {
 //     to whatever the probe's other end touches.
 //   • Code box: any other text. Run as Sucrose once every name is applied; a
 //     first-line `//!` directive picks the languages, none means plain JS.
+//     It stays on screen after running, so its code can be read beside what it did.
 //   • Class box (text starts with `.`): retired. Reported, never run.
 // init() runs it after containment. The parse reads and never mutates; the
 // three messages to the result are the only steps that change the document:
@@ -1643,8 +1644,8 @@ vtables.MagicRedNotation = {
       });
     }
 
-    const scaffolding = names.flatMap(n => n.probe ? [⟦n.box localRoot⟧, n.probe] : [⟦n.box localRoot⟧])
-      .concat(codeBoxes.map(cb => ⟦cb.box localRoot⟧));
+    // Only ID boxes that worked, with their probes: code boxes stay on screen.
+    const scaffolding = names.flatMap(n => n.probe ? [⟦n.box localRoot⟧, n.probe] : [⟦n.box localRoot⟧]);
 
     return { vtable: 'MagicRedSetup', names, errors, warnings, displaced, scaffolding,
              codeBoxes: inReadingOrder(codeBoxes, cb => cb.box) };
@@ -1654,7 +1655,8 @@ vtables.MagicRedNotation = {
 // What a MagicRedNotation parse found, and the steps that act on it, sent in
 // this order by init(). Fields: names [{ name, target, box, probe }],
 // errors [{ message, box, elements }], warnings, codeBoxes [{ firstLine,
-// source, at, outcome }] in run order, and the scaffolding to remove.
+// source, at, outcome }] in run order, and the scaffolding to remove (the
+// ID boxes that worked and their probes).
 vtables.MagicRedSetup = {
   // Report the diagram's errors, then give each name to its element. Elements
   // displaced by a drawn name get a fresh auto id.
@@ -1672,8 +1674,8 @@ vtables.MagicRedSetup = {
     self.names.forEach(({ name, target }) => rename(target, name));
   },
 
-  // Delete the ID boxes that worked (with their probes) and every code box.
-  // ID boxes with errors stay, to show where the problem is.
+  // Delete the ID boxes that worked, with their probes. ID boxes with errors
+  // stay, to show where the problem is, and so does every code box.
   ['removeScaffolding']: (self) => {
     self.scaffolding.forEach(root => root.remove());
   },

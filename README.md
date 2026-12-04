@@ -37,7 +37,7 @@ Open one of these SVGs in Firefox. Opening a diagram parses it; the result is le
 ## How a diagram says what it means
 - **It names its notation.** A text with special syntax, like `(:BoardGameNotation)`, anywhere on the page, says which notation reads the whole diagram. A box titled `MOVES (:MoveSpec)` has its interior read by that rule or notation (`MoveSpec`) and the result gets filed as `semantics.MOVES`.
 - **Decoration by default.** Anything not claimed by a notation is decoration.
-- **Magic red boxes** are the escape hatch into JavaScript. A `#D0021B` red box whose text starts with `#` names the shape it sits in (or the shape indicated by its outgoing red line); any other red box is code, run once the diagram has loaded. Both disappear after they have run.
+- **Magic red boxes** are the escape hatch into JavaScript. A `#D0021B` red box whose text starts with `#` names the shape it sits in (or the shape indicated by its outgoing red line); any other red box is code, run once the diagram has loaded. ID boxes disappear once they have given out their names; code boxes stay on screen.
 
 ## Talking to the diagram
 Every element, including raw DOM elements, understands Smalltalk-style messages sent from the console. Select a shape in the Inspector and type, for example:

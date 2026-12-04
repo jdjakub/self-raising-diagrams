@@ -15,7 +15,6 @@ module.exports = [
 
   // Magic-red demos (MagicRedNotation; specs/magic-red.spec.js) and demos of the deleted classic layer
   { file: 'magic-red-id-test.svg', note: 'magic-red boxes; #p1 names a Mathcha polygon-tool pentagon (fire 19); its SweetTalk box predates names on whole connectors' },
-  { file: 'containment-stress-test.svg', note: 'magic-red boxes, including retired class boxes (reported as errors)' },
   { file: 'magic-red-errors.svg', note: 'magic-red error cases, one box each, plus code boxes drawn in reverse reading order; its #nil box no longer errs (nil stopped being reserved in phase 5)' },
   { file: 'notational-dispatch.svg', note: 'DefaultMetaNotation demo: (:Name)-titled boxes, some naming notations that do not exist yet (fire 2)' },
   { file: 'solid-physics-test-2.svg', note: 'magic-red boxes; code boxes run, but dragging fails until arrow editing exists (fire 6)' },

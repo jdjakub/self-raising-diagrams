@@ -1,24 +1,24 @@
 ## canonical forms
-  boundary-shape: 8
-  boundary-wrapper: 8
+  boundary-shape: 10
+  boundary-wrapper: 10
   connector-head: 5
   connector-shaft: 4
   connector-wrapper: 4
-  is-multiline: 4
+  is-multiline: 6
   is-symmetric: 1
-  shape-interior: 8
-  text-wrapper: 5
+  shape-interior: 10
+  text-wrapper: 7
 
 ## elements by tag
   circle: 3
-  g: 69
+  g: 102
   path: 6
   polygon: 1
   polyline: 3
-  rect: 4
+  rect: 6
   script: 8
   svg: 1
-  text: 19
+  text: 38
 
 ## tree
 <svg data-normalized="true" height="432.17" style="         width:678.47px;         height:432.17px;         background: transparent;         fill: none; " width="678.47" x="0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" y="0">
@@ -97,6 +97,40 @@
       <polyline class="connector-shaft" id=auto points="172,60.09 258.66,63.89 290,90" stroke-dasharray="" style="stroke: rgb(0, 0, 0); stroke-width: 1px; fill: none; fill-opacity: 1;">
       <g class="connector-head" stroke="#000" style="stroke: rgb(0, 0, 0); stroke-width: 1px;" transform="matrix(1,0.04,-0.04,1,170,60)">
         <path d=" M10.93,-3.29 Q4.96,-0.45 0,0 Q4.96,0.45 10.93,3.29">
+    <g class="boundary-wrapper">
+      <rect class="boundary-shape" height="110" id=auto style="stroke-width: 1px; stroke: rgb(208, 2, 27); stroke-opacity: 1; fill: rgb(255, 255, 255); fill-opacity: 1;" width="200" x="20" y="270">
+      <g class="shape-interior">
+        <g class="is-multiline text-wrapper" data-string="byId('c1').style.fill = 'cyan';\nbyId('r2').classList.add('is-cool');\nlet a=byId('coolest-arrow');\nfor (const p of a.querySelectorAll(\n  '.connector-shaft, .connector-head'\n    )) p.style.stroke = 'green';" id=auto>
+          <g>
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="33.73" y="276.85"> "byId('c1').style.fill = 'cyan';"
+          <g>
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="33.73" y="291.55"> "byId('r2').classList.add('is-cool');"
+          <g>
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:700;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="33.73" y="306.25"> "let"
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="45.98" y="306.25"> "a=byId('coolest-arrow');"
+          <g>
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:700;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="33.73" y="320.95"> "for"
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="47.73" y="320.95"> "("
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:700;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="54.15" y="320.95"> "const"
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="82.15" y="320.95"> "p"
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:700;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="93.82" y="320.95"> "of"
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="103.73" y="320.95"> "a.querySelectorAll("
+          <g>
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="33.73" y="335.65"> "'.connector-shaft, .connector-head'"
+          <g>
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="33.73" y="350.35"> ")) p.style.stroke = 'green';"
     <g class="connector-wrapper is-symmetric" data-end-outs="-0.77,-0.64 0,-1" data-end-pts="290,190 410,170" id="bidi-arrow">
       <polyline class="connector-shaft" id=auto points="410,172 410,230 350,240 291.54,191.28" stroke-dasharray="" style="stroke: rgb(0, 0, 0); stroke-width: 1px; fill: none; fill-opacity: 1;">
       <g class="connector-head" fill="#000" stroke="none" style="stroke: none; fill: rgb(0, 0, 0); stroke-width: 1px;" transform="matrix(0.77,0.64,-0.64,0.77,290,190)">
@@ -107,6 +141,26 @@
       <path class="connector-shaft" d="  M190,120 C217.53,300.84 270.93,280.83 279.87,211.06" id=auto stroke-dasharray="" style="stroke: green; stroke-width: 1px; fill: none; fill-opacity: 1;">
       <g class="connector-head" stroke="#000" style="stroke: green; stroke-width: 1px;" transform="matrix(-0.12,0.99,-0.99,-0.12,280,210)">
         <path d=" M10.93,-3.29 Q4.96,-0.45 0,0 Q4.96,0.45 10.93,3.29">
+    <g class="boundary-wrapper">
+      <rect class="boundary-shape" height="40" id=auto style="stroke-width: 1px; stroke: rgb(208, 2, 27); stroke-opacity: 1; fill: rgb(255, 255, 255); fill-opacity: 1;" width="180" x="250" y="320">
+      <g class="shape-interior">
+        <g class="is-multiline text-wrapper" data-string="//! {[ SweetTalk ]}\nlog( {[ #bidi-arrow connections ]} );" id=auto>
+          <g>
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(65,117,5);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="256.73" y="327.85"> "//! {[ SweetTalk ]}"
+          <g>
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="256.73" y="342.55"> "log("
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(208,2,27);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="277.15" y="342.55"> "{["
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="283.57" y="342.55"> "#bidi-arrow"
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="338.4" y="342.55"> "connections"
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(208,2,27);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="400.23" y="342.55"> "]}"
+            <g>
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:10.5px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="406.65" y="342.55"> ");"
   <g class="is-multiline text-wrapper" data-string="This is a test case\nfor more general\ncontainment testing.\nThe post-processed\nSVG tree should reflect\nthe spatial containments\nand the connectors should\nbe annotated with the\nids of their connected shapes." id=auto>
     <g>
       <g>

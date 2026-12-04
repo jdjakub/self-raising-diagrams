@@ -8,7 +8,6 @@ const { openFixture, inPage, scrub } = require('../lib');
 
 const DEMOS = [
   'magic-red-id-test.svg',
-  'containment-stress-test.svg',
   'solid-physics-test-2.svg',
   'magic-red-errors.svg',
 ];

@@ -15,3 +15,5 @@
   "byId('c1').style.fill = 'cyan';" -> ok
   "//! {[ SweetTalk ]}" -> ok
 ## red elements left
+  rect @20,270 200x110 fill=rgb(255, 255, 255) "byId('c1').style.fill = 'cyan';\nbyId('r2').classList.add('is-cool');\nlet a=byId('coolest-arrow');\nfor (const p of a.querySelectorAll(\n  '.connector-shaft, .connector-head'\n    )) p.style.stroke = 'green';"
+  rect @250,320 180x40 fill=rgb(255, 255, 255) "//! {[ SweetTalk ]}\nlog( {[ #bidi-arrow connections ]} );"

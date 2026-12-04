@@ -72,6 +72,10 @@
     },
     {
       "kind": "console.error",
+      "text": "Magic-red box: an ID box must hold one #name, with no spaces, and nothing else JSHandle@node"
+    },
+    {
+      "kind": "console.error",
       "text": "Magic-red box: one element is given 2 names: #first #second JSHandle@node JSHandle@node"
     },
     {
