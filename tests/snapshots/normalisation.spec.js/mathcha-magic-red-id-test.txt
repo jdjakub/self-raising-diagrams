@@ -1,28 +1,27 @@
 ## canonical forms
   boundary-shape: 8
   boundary-wrapper: 8
-  connector-head: 6
-  connector-shaft: 5
-  connector-wrapper: 5
+  connector-head: 5
+  connector-shaft: 4
+  connector-wrapper: 4
   is-multiline: 4
   is-symmetric: 1
   shape-interior: 8
-  text-wrapper: 6
+  text-wrapper: 5
 
 ## elements by tag
   circle: 3
-  g: 74
-  line: 1
-  path: 7
+  g: 69
+  path: 6
   polygon: 1
   polyline: 3
   rect: 4
   script: 8
   svg: 1
-  text: 20
+  text: 19
 
 ## tree
-<svg data-normalized="true" height="407.1" style="         width:678.33px;         height:407.1px;         background: #FFF;         fill: none; " width="678.33" x="0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" y="0">
+<svg data-normalized="true" height="432.17" style="         width:678.47px;         height:432.17px;         background: transparent;         fill: none; " width="678.47" x="0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" y="0">
   <script href="./dispatch.js">
   <script href="./utils.js">
   <script href="./bracket-hole-carving.js">
@@ -31,7 +30,7 @@
   <script href="./dom-vtables.js">
   <script href="./omnimeta.js">
   <script href="./normalize.js">
-  <g class="shapes-region" style="stroke: green; fill: none;">
+  <g class="shapes-region" style="stroke: black; fill: none;">
     <g class="boundary-wrapper">
       <polygon class="boundary-shape" id=auto points=" 440,10 440,120 300,230 20,230 220,10" style="stroke: rgb(0, 0, 0); stroke-width: 1px; fill: rgb(255, 255, 255); fill-opacity: 1;">
       <g class="shape-interior">
@@ -47,36 +46,36 @@
             <g class="is-multiline text-wrapper" data-string="dddd\ndddd\ndddd" id=auto>
               <g>
                 <g>
-                  <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="339.67" y="31.83"> "dddd"
+                  <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="339.73" y="31.43"> "dddd"
               <g>
                 <g>
-                  <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="339.67" y="52.83"> "dddd"
+                  <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="339.73" y="52.43"> "dddd"
               <g>
                 <g>
-                  <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="339.67" y="73.83"> "dddd"
+                  <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="339.73" y="73.43"> "dddd"
         <g class="is-multiline text-wrapper" data-string="bbbb\nbbbb\nbbbb" id=auto>
           <g>
             <g>
-              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="134.67" y="131.83"> "bbbb"
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="134.73" y="131.43"> "bbbb"
           <g>
             <g>
-              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="134.67" y="152.83"> "bbbb"
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="134.73" y="152.43"> "bbbb"
           <g>
             <g>
-              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="134.67" y="173.83"> "bbbb"
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="134.73" y="173.43"> "bbbb"
     <g class="boundary-wrapper">
       <rect class="boundary-shape" height="130" id=auto style="stroke-width: 1px; stroke: rgb(0, 0, 0); fill: rgb(255, 255, 255); fill-opacity: 1;" width="100" x="330" y="60">
       <g class="shape-interior">
         <g class="is-multiline text-wrapper" data-string="cccc\ncccc\ncccc" id=auto>
           <g>
             <g>
-              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="338.67" y="109.83"> "cccc"
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="338.73" y="109.43"> "cccc"
           <g>
             <g>
-              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="338.67" y="130.83"> "cccc"
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="338.73" y="130.43"> "cccc"
           <g>
             <g>
-              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="338.67" y="151.83"> "cccc"
+              <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="338.73" y="151.43"> "cccc"
     <g class="boundary-wrapper">
       <rect class="boundary-shape" height="130" id=auto style="stroke-width: 1px; stroke: rgb(0, 0, 0); fill: rgb(255, 255, 255); fill-opacity: 1;" width="170" x="30" y="10">
       <g class="shape-interior">
@@ -89,7 +88,7 @@
                 <g class="text-wrapper" data-string="aaa" id=auto>
                   <g>
                     <g>
-                      <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="91.67" y="81.33"> "aaa"
+                      <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="91.73" y="80.93"> "aaa"
     <g class="connector-wrapper" data-origin-out="0,-1" data-origin-pt="100,105" data-target-out="0.56,-0.83" data-target-pt="280,100" id=auto>
       <polyline class="connector-shaft" id=auto points="100,105 100,220 200,220 278.89,101.66" stroke-dasharray="" style="stroke: rgb(0, 0, 0); stroke-width: 1px; fill: none; fill-opacity: 1;">
       <g class="connector-head" stroke="#000" style="stroke: rgb(0, 0, 0); stroke-width: 1px;" transform="matrix(-0.55,0.83,-0.83,-0.55,280,100)">
@@ -105,42 +104,34 @@
       <g class="connector-head" fill="#000" stroke="none" style="stroke: none; fill: rgb(0, 0, 0); stroke-width: 1px;" transform="matrix(6.12e-17,1,-1,6.12e-17,410,170)">
         <path d=" M12,-3 L0,0 L12,3 Z">
     <g class="connector-wrapper" data-origin-out="-0.15,-0.99" data-origin-pt="190,120" data-target-out="0.13,-0.99" data-target-pt="280,210" id="coolest-arrow">
-      <path class="connector-shaft" d="  M190,120 C217.53,300.84 270.93,280.83 279.87,211.06" id=auto stroke-dasharray="" style="stroke: rgb(0, 0, 0); stroke-width: 1px; fill: none; fill-opacity: 1;">
-      <g class="connector-head" stroke="#000" style="stroke: rgb(0, 0, 0); stroke-width: 1px;" transform="matrix(-0.12,0.99,-0.99,-0.12,280,210)">
-        <path d=" M10.93,-3.29 Q4.96,-0.45 0,0 Q4.96,0.45 10.93,3.29">
-    <g class="connector-wrapper" data-origin-out="0,-1" data-origin-pt="270,340" data-target-out="0,1" data-target-pt="270,370" id=auto stroke="">
-      <line class="connector-shaft" id=auto stroke-dasharray="" style="stroke: rgb(208, 2, 27); stroke-opacity: 1; stroke-width: 1px; fill: none; fill-opacity: 1;" x1="270" x2="270" y1="340" y2="368">
-      <g class="connector-head" stroke="rgb(208,2,27)" stroke-opacity="1" style="stroke: rgb(208, 2, 27); stroke-width: 1px;" transform="matrix(-1.84e-16,-1,1,-1.84e-16,270,370)">
+      <path class="connector-shaft" d="  M190,120 C217.53,300.84 270.93,280.83 279.87,211.06" id=auto stroke-dasharray="" style="stroke: green; stroke-width: 1px; fill: none; fill-opacity: 1;">
+      <g class="connector-head" stroke="#000" style="stroke: green; stroke-width: 1px;" transform="matrix(-0.12,0.99,-0.99,-0.12,280,210)">
         <path d=" M10.93,-3.29 Q4.96,-0.45 0,0 Q4.96,0.45 10.93,3.29">
   <g class="is-multiline text-wrapper" data-string="This is a test case\nfor more general\ncontainment testing.\nThe post-processed\nSVG tree should reflect\nthe spatial containments\nand the connectors should\nbe annotated with the\nids of their connected shapes." id=auto>
     <g>
       <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.67" y="33.83"> "This is a test case"
+        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.73" y="33.43"> "This is a test case"
     <g>
       <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.67" y="54.83"> "for more general"
+        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.73" y="54.43"> "for more general"
     <g>
       <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.67" y="75.83"> "containment testing."
+        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.73" y="75.43"> "containment testing."
     <g>
       <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.67" y="96.83"> "The post-processed"
+        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.73" y="96.43"> "The post-processed"
     <g>
       <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.67" y="117.83"> "SVG tree should reflect"
+        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.73" y="117.43"> "SVG tree should reflect"
     <g>
       <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.67" y="138.83"> "the spatial containments"
+        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.73" y="138.43"> "the spatial containments"
     <g>
       <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.67" y="159.83"> "and the connectors should"
+        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.73" y="159.43"> "and the connectors should"
     <g>
       <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.67" y="180.83"> "be annotated with the"
+        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.73" y="180.43"> "be annotated with the"
     <g>
       <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.67" y="201.83"> "ids of their connected shapes."
-  <g class="text-wrapper" data-string="Sucrose" id=auto>
-    <g>
-      <g>
-        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="243.67" y="371.83"> "Sucrose"
+        <text style="white-space:pre;stroke:none;fill:rgb(0,0,0);fill-opacity:1;font-size:15px;font-family:Arial, Helvetica, sans-serif;font-weight:400;font-style:normal;dominant-baseline:text-before-edge;text-decoration:none;" x="471.73" y="201.43"> "ids of their connected shapes."

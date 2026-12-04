@@ -15,4 +15,3 @@
   "byId('c1').style.fill = 'cyan';" -> ok
   "//! {[ SweetTalk ]}" -> ok
 ## red elements left
-  connector 270,340 -> 270,370
