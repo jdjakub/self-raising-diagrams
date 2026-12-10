@@ -1,3 +1,13 @@
+## MOVES - KING (:MoveSpec)
+0,0,king-1,1,0, --R--> 0,0,,1,0,king-1
+0,0,,1,0,king-1 --L--> 0,0,king-1,1,0,
+0,0,,0,1,king-1 --U--> 0,0,king-1,0,1,
+0,0,king-1,0,1, --D--> 0,0,,0,1,king-1
+0,0,king-2,1,0, --R--> 0,0,,1,0,king-2
+0,0,,1,0,king-2 --L--> 0,0,king-2,1,0,
+0,0,,0,1,king-2 --U--> 0,0,king-2,0,1,
+0,0,king-2,0,1, --D--> 0,0,,0,1,king-2
+
 ## BOARD (:BoardLegend)
 Board: rect @122,590 46x46 fill=#FFF2CC
 Board: rect @179,590 46x46 fill=#7F6000
@@ -7,6 +17,14 @@ King 1: polygon(32) @396,554 38x38 fill=#262626
 King 2: polygon(32) @397,611 39x39 fill=#F2F2F2
 Any 1: polygon(3) @531,557 32x28 fill=#262626
 Any 2: polygon(3) @533,616 32x28 fill=#F2F2F2
+
+## MOVES - REGULAR (:MoveSpec)
+0,0,regular-1,1,0, -> 0,0,,1,0,regular-1
+0,0,,1,0,regular-1 -> 0,0,regular-1,1,0,
+0,0,,0,1,regular-1 -> 0,0,regular-1,0,1,
+0,0,regular-2,1,0, -> 0,0,,1,0,regular-2
+0,0,,1,0,regular-2 -> 1,0,,0,0,regular-2
+0,0,regular-2,0,1, -> 0,0,,0,1,regular-2
 
 ## INITIAL zones
 BLACK KING AREA
@@ -77,24 +95,6 @@ WHITE KING AREA
 5,7,,white-king-area
 6,7,,white-king-area
 7,7,,white-king-area
-
-## MOVES - KING (:MoveSpec)
-0,0,king-1,1,0, --R--> 0,0,,1,0,king-1
-0,0,,1,0,king-1 --L--> 0,0,king-1,1,0,
-0,0,,0,1,king-1 --U--> 0,0,king-1,0,1,
-0,0,king-1,0,1, --D--> 0,0,,0,1,king-1
-0,0,king-2,1,0, --R--> 0,0,,1,0,king-2
-0,0,,1,0,king-2 --L--> 0,0,king-2,1,0,
-0,0,,0,1,king-2 --U--> 0,0,king-2,0,1,
-0,0,king-2,0,1, --D--> 0,0,,0,1,king-2
-
-## MOVES - REGULAR (:MoveSpec)
-0,0,regular-1,1,0, -> 0,0,,1,0,regular-1
-0,0,,1,0,regular-1 -> 0,0,regular-1,1,0,
-0,0,,0,1,regular-1 -> 0,0,regular-1,0,1,
-0,0,regular-2,1,0, -> 0,0,,1,0,regular-2
-0,0,,1,0,regular-2 -> 1,0,,0,0,regular-2
-0,0,regular-2,0,1, -> 0,0,,0,1,regular-2
 
 ## MOVES - KING_JUMP (:MoveSpec)
 2,0,,0,0,king-1,1,0,any-2 --R--> 2,0,king-1,0,0,,1,0,

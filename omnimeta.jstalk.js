@@ -161,13 +161,21 @@ vtables.OmniMeta = {
 // "rule succeeded with null value"; available for any caller that needs the
 // same distinction.
 matchStrict = function(grammar, input, startRule, args) {
+  return runMatch(grammar, input, startRule, args).result;
+};
+
+// The match itself as well as its result: { result, m }, result being
+// MATCH_FAILED on failure. For callers that need the final cursor, such as the
+// things a region named (DefaultMetaNotation's parseRegion:).
+runMatch = function(grammar, input, startRule, args) {
   const m = { vtable: grammar, cursor: null, memo: new Map() };
   m.cursor = ⟦m initialCursor: input⟧;
   try {
-    return args !== undefined ? ⟦m apply: startRule with: args⟧
-                              : ⟦m apply: startRule⟧;
+    const result = args !== undefined ? ⟦m apply: startRule with: args⟧
+                                      : ⟦m apply: startRule⟧;
+    return { result, m };
   } catch (f) {
-    if (f === fail) return MATCH_FAILED;
+    if (f === fail) return { result: MATCH_FAILED, m };
     throw f;
   }
 };
@@ -768,8 +776,10 @@ hasRule = (recv, sel) => {
 //     claim on a shape propagates to its wrapper and we skip the wrapper's other
 //     children (they belong to the same conceptual node).
 //
-// Cursor: { scope, consumed:Set<Element> }.  cursorKey = consumed.size
+// Cursor: { scope, consumed:Set<Element>, named }.  cursorKey = consumed.size
 // (monotonic ⇒ good enough for the progress guard; unordered ⇒ LR dormant).
+// `named` is what Named: has named so far (a linked list, newest first: see
+// Named:), on the cursor so that backtracking forgets names it undoes.
 vtables.RegionSubstrate = {
   _parent: vtables.OmniMeta,
 
@@ -803,7 +813,7 @@ vtables.RegionSubstrate = {
   // focus; returns {value} or null. Changes nothing.
   ['tryAt:rule:']: (self, elem, designator) => {
     const savedCursor = self.cursor;
-    self.cursor = { scope: savedCursor.scope, consumed: savedCursor.consumed, dict: elem };
+    self.cursor = { ...savedCursor, dict: elem };
     try {
       const v = ⟦self applyRule: designator⟧;
       self.cursor = savedCursor;
@@ -879,7 +889,7 @@ vtables.RegionSubstrate = {
     const root = ⟦found.elem localRoot⟧;
     const nextConsumed = new Set(consumed).add(found.elem);
     if (root && root !== found.elem) nextConsumed.add(root);
-    self.cursor = { scope, consumed: nextConsumed };
+    self.cursor = { scope, consumed: nextConsumed, named: self.cursor.named };
 
     return found.value;
   },
@@ -928,13 +938,20 @@ vtables.NotationGrammar = {
   // designator via the thunk
   //   (self) => ⟦self Named: 'Box'⟧
   // The label is CLAIMED (consumed): a label names at most one thing.
+  // A labelled thing whose rule is given by name is also recorded on the
+  // cursor, with its label and that rule: what the region names (CLEANUP fire
+  // 21), which DefaultMetaNotation collects into the region's dictionary.
   ['Named:']: (self, inner) => {
     const rivals = ⟦self unclaimedMatching: inner⟧;    // captured before the claim
     const thing  = ⟦self claimMatching: inner⟧;        // inner claims at region level
     const label  = ⟦self closestLabelFor: thing among: rivals
                           from: ⟦self unclaimedLabels⟧⟧;
     if (label) ⟦self claimElement: label⟧;
-    return { vtable: 'NamedThing', name: label ? label.dataset.string : null, inner: thing };
+    const name = label ? label.dataset.string : null;
+    if (name !== null && typeof inner === 'string')
+      self.cursor = { ...self.cursor,
+        named: { name, rule: inner, thing, rest: self.cursor.named } };
+    return { vtable: 'NamedThing', name, inner: thing };
   },
 
   // Every unclaimed Label in the region, looking inside claimed boxes too (the
@@ -1053,6 +1070,34 @@ vtables.NotationGrammar = {
     ⟦self pred: elt.matches(⟦self ShapeSel⟧)⟧;
     return elt;
   },
+  // Two Shapes are alike when they have the same outline and style (for ≈Shape).
+  ['ShapeLike']: () => similarShapes,
+
+  // ---- ≈X: resemblance to a drawn definition (CLEANUP fire 21) -------------
+  // A focus rule: the shape in focus is an X by X's own syntax, and resembles
+  // one of the things that a region around it named as an X (by Named: with
+  // rule X); it takes that thing's label. Use it as ⟦self Resembling: 'Shape'⟧,
+  // or as a designator (self) => ⟦self Resembling: 'Zone'⟧. Resemblance is X's
+  // own <X>Like test, from the notation of the region that named the things:
+  //   ['ZoneLike']: () => similarStyles
+  // Answers a NamedThing (name: the label, inner: the focus); fails if nothing
+  // resembles it. The regions around it are found by drawing containment, the
+  // nearest scope first, and parsed if they haven't been yet (see regionNaming).
+  // If no region around it names Xs, that is a diagram error, thrown, so the
+  // region being parsed fails and is reported.
+  ['Resembling:']: (self, rule) => {
+    const elt = self.cursor.dict;
+    ⟦self apply: rule⟧;
+    const { region, things } = regionNaming(elt, rule);
+    const likeRule = rule + 'Like';
+    if (!hasRule(region.notation, likeRule))
+      throw new Error(vtableName(region.notation.vtable) + ' has no ' + likeRule
+        + ', so it cannot tell what resembles a ' + rule);
+    const like = ⟦region.notation apply: likeRule⟧;
+    const hit = things.find(t => like(t.thing, elt));
+    ⟦self pred: hit !== undefined⟧;
+    return { vtable: 'NamedThing', name: hit.name, inner: elt };
+  },
 
   ['ConnectorSel']: () => 'g.connector-wrapper',
   ['Connector']:    (self) => {
@@ -1135,7 +1180,7 @@ vtables.NotationGrammar = {
     // Containment is treeified ⇒ the DEEPEST hit is the tightest one.
     hits.sort((a, b) => depthOf(b) - depthOf(a));
     for (const c of hits) {
-      self.cursor = { scope: saved.scope, consumed: saved.consumed, dict: c };
+      self.cursor = { ...saved, dict: c };
       try { const v = ⟦self applyRule: rule⟧; self.cursor = saved; return v; }
       catch (f) { if (f !== fail) throw f; self.cursor = saved; }
     }
@@ -1227,17 +1272,82 @@ domOf = (thing) => {
 // one titles regions with its own rules), else a notation. Untitled boxes are
 // looked through, so titled boxes drawn on a page-sized background box are
 // still found; a titled box is opaque (its own notation reads inside it).
-// Regions are parsed in reading order (top to bottom, then left to right).
-// Diagram errors are reported in the console and the region is skipped: a
-// title with nothing before `(:Name)`, two regions with one title, a Name that
-// is neither a rule nor a notation, and a region its Name can't parse.
+// Regions are parsed in reading order (top to bottom, then left to right),
+// except that a region another one needs is parsed when first needed
+// (`resultOfRegion:`, ≈X; CLEANUP fire 21). Diagram errors are reported in the
+// console, in reading order, and the region is skipped: a title with nothing
+// before `(:Name)`, two regions with one title, a Name that is neither a rule
+// nor a notation, and a region its Name can't parse. So are the ≈X lookup's
+// errors found once all have parsed (checkLookupsIn:).
 vtables.DefaultMetaNotation = {
   _parent: vtables.NotationGrammar,
 
   ['fromRegion:']: (self, scope) => {
     self.errors = [];
-    const regions = match(self.vtable, scope, 'TitledRegions') || [];
-    return ⟦self parseRegions: ⟦self orderRegions: regions⟧⟧;
+    const regions = ⟦self orderRegions: match(self.vtable, scope, 'TitledRegions') || []⟧;
+    ⟦self registerRegions: regions in: scope⟧;
+    const results = ⟦self parseRegions: regions⟧;
+    ⟦self checkLookupsIn: scope⟧;
+    ⟦self announceErrorsAbout: regions⟧;
+    return results;
+  },
+
+  // The diagram errors, in the reading order of their regions (a region parsed
+  // early because another needed it is reported in its place), to the console.
+  ['announceErrorsAbout:']: (self, regions) => {
+    const place = (e) => regions.indexOf(e.region);
+    self.errors.sort((a, b) => place(a) - place(b));   // stable: a region's own errors keep their order
+    for (const e of self.errors) console.error(e.message, e.region.box);
+  },
+
+  // Once every region has parsed: the two diagram errors a ≈X lookup can't see
+  // while it runs (CLEANUP fire 21), because it stops at the first region that
+  // names Xs and steps past regions still being parsed.
+  //   - Two regions in one scope both name Xs: reported on the later one.
+  //   - A region stepped past names Xs: it needed them itself, through the
+  //     region that looked them up, so the regions need each other in a loop.
+  // Reported only; results already made stand.
+  ['checkLookupsIn:']: (self, scope) => {
+    const { regions, lookups } = regionScopes.get(scope);
+    const names = (r, rule) => r.namedThings !== undefined && r.namedThings.some(t => t.rule === rule);
+    const reported = new Set();
+    const reportOnce = (key, message, r) => {
+      if (reported.has(key)) return;
+      reported.add(key);
+      ⟦self report: message region: r⟧;
+    };
+    for (const { rule, asker, skipped } of lookups) {
+      const namers = regions.filter(r => r.problem === null && names(r, rule));
+      for (const r of namers.slice(1))
+        reportOnce('two ' + rule + ' ' + describeTitle(r.text),
+          'names things as ' + rule + ', as does region ' + describeTitle(namers[0].text)
+          + ', so ≈' + rule + ' cannot tell which to use', r);
+      for (const r of skipped.filter(r => names(r, rule)))
+        reportOnce('loop ' + rule + ' ' + describeTitle(r.text),
+          'names things as ' + rule + ', but region ' + (asker ? describeTitle(asker.text) : '?')
+          + ' needed them while it was still being parsed: the regions need each other in a loop', r);
+    }
+  },
+
+  // Before any region parses, each becomes a record (see regionRecords below)
+  // that any parse inside `scope` can find by containment, so a region can be
+  // parsed when another first needs it. A region that can't be parsed at all
+  // (no title, or a title used twice) carries the reason in `problem`.
+  ['registerRegions:in:']: (self, regions, scope) => {
+    const count = {};
+    regions.forEach(r => { if (r.title !== null) count[r.title] = (count[r.title] || 0) + 1; });
+    for (const r of regions) {
+      r.notation = self;
+      r.namedThings = undefined;
+      r.interior = ⟦r.box interior⟧;
+      r.state = 'unparsed';
+      r.problem =
+          r.title === null ? 'has no title before (:' + r.name + '); a whole-diagram title must not be next to a box'
+        : count[r.title] > 1 ? 'is used by ' + count[r.title] + ' regions'
+        : null;
+      regionRecords.set(r.interior, r);
+    }
+    regionScopes.set(scope, { regions, lookups: [] });
   },
 
   // TitledRegions = TitledRegion*. Each is { box, text, title, name }; title is
@@ -1284,35 +1394,53 @@ vtables.DefaultMetaNotation = {
     return [...scope.querySelectorAll(⟦self TitledBoxSel⟧)].filter(reachable);
   },
 
-  // Overridable: the order regions are parsed in (fire 21 will let a diagram say).
+  // The order regions are parsed and reported in: reading order. Regions that
+  // depend on each other need no order of their own (≈X; CLEANUP fire 21).
   ['orderRegions:']: (self, regions) => inReadingOrder(regions, r => r.box),
 
   ['parseRegions:']: (self, regions) => {
-    const count = {};
-    regions.forEach(r => { if (r.title !== null) count[r.title] = (count[r.title] || 0) + 1; });
     const results = {};
     for (const r of regions) {
-      if (r.title === null) {
-        ⟦self report: 'has no title before (:' + r.name + '); a whole-diagram title must not be next to a box' region: r⟧;
-        continue;
-      }
-      if (count[r.title] > 1) {
-        ⟦self report: 'is used by ' + count[r.title] + ' regions' region: r⟧;
-        continue;
-      }
-      const result = ⟦self parseRegion: r⟧;
+      if (r.problem !== null) { ⟦self report: r.problem region: r⟧; continue; }
+      const result = ⟦self resultOfRegion: r⟧;
       if (result !== undefined) results[r.title] = result;
     }
     return results;
   },
 
-  // Rule of this notation first, then a notation; undefined (reported) on failure.
+  // A region's result, parsing it the first time it is asked for: by the loop
+  // in parseRegions:, or earlier by another region that needs it. undefined if
+  // it can't be parsed or failed (reported once). Asking for a region while it
+  // is being parsed means the regions need each other in a loop: an error,
+  // thrown to whatever asked, which then fails and is reported.
+  ['resultOfRegion:']: (self, r) => {
+    if (r.problem !== null || r.state === 'failed') return undefined;
+    if (r.state === 'parsed') return r.result;
+    if (r.state === 'parsing')
+      throw new Error('it needs region ' + describeTitle(r.text) + ', which is still being parsed: the regions need each other in a loop');
+    r.state = 'parsing';
+    const result = ⟦self parseRegion: r⟧;
+    r.state = result === undefined ? 'failed' : 'parsed';
+    r.result = result;
+    return result;
+  },
+
+  // Rule of this notation first, then a notation; undefined (reported) on
+  // failure. A rule's parse also leaves what the region named: r.namedThings,
+  // each { name, thing, rule } in the order named, and r.named, the region's
+  // dictionary from each label to the things it names ({ thing, rule }).
   ['parseRegion:']: (self, r) => {
-    const interior = ⟦r.box interior⟧;
-    regionResults.set(interior, null); // until it parses
+    const interior = r.interior;
     let result;
     try {
-      if (hasRule(self, r.name)) result = match(self.vtable, interior, r.name);
+      if (hasRule(self, r.name)) {
+        const run = runMatch(self.vtable, interior, r.name);
+        result = run.result === MATCH_FAILED ? null : run.result;
+        if (result !== null) {
+          r.namedThings = namedThings(run.m.cursor.named);
+          r.named = namedDictionary(r.namedThings);
+        }
+      }
       else if (isNotation(vtables[r.name])) {
         const notation = { vtable: r.name };
         result = ⟦notation resultsFrom: ⟦notation fromRegion: interior⟧⟧;
@@ -1331,7 +1459,6 @@ vtables.DefaultMetaNotation = {
       ⟦self report: 'does not parse as ' + r.name region: r⟧;
       return undefined;
     }
-    regionResults.set(interior, result);
     return result;
   },
 
@@ -1348,8 +1475,7 @@ vtables.DefaultMetaNotation = {
 
   ['report:region:']: (self, message, r) => {
     const full = 'Region title ' + describeTitle(r.text) + ' ' + message;
-    self.errors.push({ message: full, region: r });
-    console.error(full, r.box);
+    self.errors.push({ message: full, region: r });   // to the console at the end
   },
 };
 
@@ -1363,17 +1489,81 @@ vtables.MetaNotationResults = {
   },
 };
 
-// Each titled region's parse result, by its interior: null while parsing or if it
-// failed. A cache of the parse (PRINCIPLES Decision 6), never the document.
-regionResults = new WeakMap();
+// The titled regions DefaultMetaNotation found, as records { box, text, title,
+// name, notation, interior, state, problem, result, namedThings, named }: by
+// interior in regionRecords, and by the scope they were found in (the element
+// the meta-notation parsed) in regionScopes, as { regions, lookups }, regions in
+// reading order, lookups the ≈X lookups made there. state is unparsed, parsing, parsed or
+// failed. So a parse can find the regions around what it is reading by drawing
+// containment, as notationResultFor does (CLEANUP fire 21). Caches of the parse
+// (PRINCIPLES Decision 6), never the document; the latest parse of a scope wins.
+regionRecords = new WeakMap();
+regionScopes = new WeakMap();
+
+// What a region's parse named, from the linked list Named: left on the cursor
+// (newest first): each { name, thing, rule }, in the order named.
+namedThings = (named) => {
+  const things = [];
+  for (let n = named; n; n = n.rest) things.unshift({ name: n.name, thing: n.thing, rule: n.rule });
+  return things;
+};
+
+// A region's dictionary: a Map from each label to the things it names, in the
+// order they were named, each as { thing, rule }.
+namedDictionary = (things) => {
+  const dict = new Map();
+  for (const { name, rule, thing } of things) {
+    if (!dict.has(name)) dict.set(name, []);
+    dict.get(name).push({ thing, rule });
+  }
+  return dict;
+};
+
+// The nearest region around `el` that names things as `rule` (CLEANUP fire 21),
+// with those things: { region, things }, things each { name, thing, rule } in
+// the order named. Scopes are searched from the innermost out, by drawing
+// containment; within one, regions in reading order. A region not yet parsed is
+// parsed now; one still being parsed is stepped past (it may be the one asking,
+// or waiting on it), and checkLookupsIn: reports it later if it names such
+// things after all. Throws a diagram error if no region around `el` does. (In
+// a loop whose naming region fails, it fails with this error too, and is
+// reported, so the error shows up where the names should come from.)
+regionNaming = (el, rule) => {
+  let asker = null;
+  for (let a = el; a && !asker; a = a.parentElement)
+    if (regionRecords.has(a)) asker = regionRecords.get(a);
+  for (let a = el; a; a = a.parentElement) {
+    const scope = regionScopes.get(a);
+    if (!scope) continue;
+    const skipped = [];
+    let found = null;
+    for (const r of scope.regions) {
+      if (r.problem !== null) continue;
+      if (r.state === 'parsing') { skipped.push(r); continue; }
+      ⟦r.notation resultOfRegion: r⟧;
+      const things = (r.namedThings || []).filter(t => t.rule === rule);
+      if (things.length > 0) { found = { region: r, things }; break; }
+    }
+    // One entry per rule and asker (≈X runs once per candidate shape).
+    const seen = scope.lookups.find(l => l.rule === rule && l.asker === asker);
+    if (seen) seen.skipped = [...new Set([...seen.skipped, ...skipped])];
+    else scope.lookups.push({ rule, asker, skipped });
+    if (found) return found;
+  }
+  throw new Error('it needs things named as ' + rule + ' (for ≈' + rule
+    + '), and no region around it names any');
+};
 
 // The result of the notation in force where `el` is drawn (PRINCIPLES
 // Decision 11): the innermost titled region around it (null if that region
-// failed to parse), else the whole diagram's (`semantics`, null before the
-// parse). A stopgap for region-contextual dispatch (CLEANUP.md fire 25).
+// hasn't parsed or failed to), else the whole diagram's (`semantics`, null
+// before the parse). A stopgap for region-contextual dispatch (CLEANUP.md fire 25).
 notationResultFor = (el) => {
   for (let a = el.parentElement; a; a = a.parentElement)
-    if (regionResults.has(a)) return regionResults.get(a);
+    if (regionRecords.has(a)) {
+      const r = regionRecords.get(a);
+      return r.state === 'parsed' ? r.result : null;
+    }
   return window.semantics || null;
 };
 

@@ -3,54 +3,27 @@ vtables.BoardGameNotation = {
   // (PRINCIPLES Decision 5); DefaultMetaNotation finds and dispatches them.
   _parent: vtables.DefaultMetaNotation,
 
-  // The regions depend on each other (CLEANUP fire 21): the legend defines the
-  // pieces, then the board state defines the zones, then the rest, in reading order.
-  ['orderRegions:']: needsSuper((supr, self, regions) => {
-    const ordered = supr('orderRegions:', regions);
-    const withRule = (rule) => ordered.filter(r => r.name === rule);
-    return [...withRule('BoardLegend'), ...withRule('BoardState'),
-            ...ordered.filter(r => r.name !== 'BoardLegend' && r.name !== 'BoardState')];
-  }),
+  // The regions depend on each other, with no order anywhere (CLEANUP fire 21):
+  // the legend names the pieces (as Shapes) and the board state names the zones
+  // (as Zones), and the rules that use them ask with ≈Shape and ≈Zone, which
+  // find and if need be parse the region that names them. A region that needs
+  // a missing or failed legend or board state is reported and skipped.
 
-  // The legend and board state are kept on the shared vtable, which is safe only
-  // because parses don't overlap (PRINCIPLES Decision 10; CLEANUP fire 8). Each
-  // parse starts without them, so one parse never sees another's legend.
-  ['fromRegion:']: needsSuper((supr, self, scope) => {
-    vtables.BoardGameNotation._legend = undefined;
-    vtables.BoardGameNotation._state = undefined;
-    return supr('fromRegion:', scope);
-  }),
+  // Each result is tagged with the rule that parsed it, for exportJSForApp.
   ['parseRegion:']: needsSuper((supr, self, r) => {
     const result = supr('parseRegion:', r);
     if (result === undefined) return undefined;
-    if (r.name === 'BoardLegend') vtables.BoardGameNotation._legend = result;
-    else if (r.name === 'BoardState') vtables.BoardGameNotation._state = result;
     result.fromRule = r.name;
     return result;
   }),
-
-  // The legend's pieces and the board state's zones. Until that region has
-  // parsed, asking fails with a message naming it; DefaultMetaNotation then
-  // reports the region that needed it and skips it (CLEANUP fire 24).
-  ['boardPieces']: () => {
-    const legend = vtables.BoardGameNotation._legend;
-    if (legend === undefined)
-      throw new Error('it needs the board legend, a (:BoardLegend) region, which is missing or failed to parse');
-    return legend;
-  },
-  ['boardZones']: () => {
-    const state = vtables.BoardGameNotation._state;
-    if (state === undefined)
-      throw new Error('it needs the board state, a (:BoardState) region, which is missing or failed to parse');
-    return state.zones;
-  },
 
   // semantics (the table of regions) understands BoardGameResults' messages.
   ['resultsVtable']: () => 'BoardGameResults',
 
   // Legend entries: each shape (tile, piece glyph) with its name above it.
   // Same name-string on several shapes is fine — they're exemplars of one
-  // category; Named stays injective per element.
+  // category; Named stays injective per element. Naming them as Shapes is what
+  // makes them the pieces: BoardPiece is ≈Shape.
   // BoardLegend = Named(Shape)+
   ['BoardLegend']: (self) => send(self, 'many1:', () => send(self, 'Named:', 'Shape')),
 
@@ -92,7 +65,7 @@ vtables.BoardGameNotation = {
 
   // BoardPat = BoardPiece+   (region-claims within the lent interior scope)
   ['BoardPat']: (self) => {
-    const pieces = send(self, 'many1:', () => send(self, 'claimMatching:', 'BoardPiece'));
+    const pieces = send(self, 'many1:', () => send(self, 'claimMatching:', 'BoardPiece')).map(domOf);
 
     pieces.sort((p1, p2) => send(p1, 'center')[0] - send(p2, 'center')[0]); // Low to high X
     pieces.sort((p1, p2) => send(p1, 'center')[1] - send(p2, 'center')[1]); // Low to high Y
@@ -123,21 +96,18 @@ vtables.BoardGameNotation = {
     return pattern;
   },
 
+  // The legend name of a piece drawn inside a tile, or null if it isn't one.
   ['identifyPiece:']: (self, shape) => {
-    const pieceExemplars = send(self, 'boardPieces');
-    const exemplar = pieceExemplars.find(e => similarShapes(e.inner,shape));
-    return exemplar && send(exemplar, 'name') || null;
+    const piece = send(self, 'tryAt:', shape, 'rule:', 'BoardPiece');
+    return piece && piece.value.name;
   },
 
-  // SMELL dupe of Shape
-  ['BoardPieceSel']: (self) => '.boundary-shape',
+  // A piece is a shape that resembles a legend entry, and takes its name.
+  // BoardPiece = ≈Shape   (not a Zone)
+  ['BoardPieceSel']: (self) => send(self, 'ShapeSel'),
   ['BoardPiece']: (self) => {
-    const elt = self.cursor.dict;
-    send(self, 'pred:', elt.matches(send(self, 'BoardPieceSel')));
     send(self, 'not:', () => send(self, 'apply:', 'Zone'));
-    elt.pieceName = send(self, 'identifyPiece:', elt);
-    send(self, 'pred:', elt.pieceName !== null);
-    return elt;
+    return send(self, 'Resembling:', 'Shape');
   },
 
   // TransformSpec = BeforeAfter(ZonePat, BoardPiece)
@@ -145,7 +115,7 @@ vtables.BoardGameNotation = {
     const rules = send(self, 'many1:', () => send(self, 'Before:', 'ZonePat', 'After:', 'SinglePiece'))
                   .map(nt => nt.inner); // We don't expect names
     return rules.map(({before, after}) => {
-      const beforeZone = send(self, 'identifyZone:', before);
+      const beforeZone = send(before, 'name');
       // SMELL duped from BoardPat
       const contained = send(before, 'interior').children;
       let beforeName = 'empty';
@@ -153,20 +123,15 @@ vtables.BoardGameNotation = {
         const innerPiece = send(contained[0], 'boundaryShape');
         beforeName = send(self, 'identifyPiece:', innerPiece);
       } // end smell
-      const afterName = send(self, 'identifyPiece:', after);
+      const afterName = send(after, 'name');
       return [beforeZone, beforeName, afterName].map(s => s.replaceAll(' ','-').toLowerCase());
     });
   },
   ['SinglePiece']: (self) => send(self, 'claimMatching:', 'BoardPiece'),
 
-  ['identifyZone:']: (self, dom) => {
-    const zones = send(self, 'boardZones');
-    const exemplar = zones.find(z => similarStyles(z.inner, dom));
-    return exemplar && send(exemplar, 'name') || null;
-  },
-
-  // ZonePat = Zone(BoardPiece)
-  ['ZonePat']: (self) => send(self, 'claimMatching:', 'Zone'),
+  // A zone in a rule resembles one the board state names, and takes its name.
+  // ZonePat = ≈Zone(BoardPiece)
+  ['ZonePat']: (self) => send(self, 'claimMatching:', (self) => send(self, 'Resembling:', 'Zone')),
 
   // Zone = a red/green rect (but just look for a rect)
   ['ZoneSel']: (self) => 'rect.boundary-shape[stroke-width="3.00038"]', // HACK until BoardLegend supplies
@@ -175,6 +140,8 @@ vtables.BoardGameNotation = {
     send(self, 'pred:', elt.matches(send(self, 'ZoneSel')));
     return elt;
   },
+  // Zones are alike when their borders are styled alike (for ≈Zone).
+  ['ZoneLike']: () => similarStyles,
 
   // Boxes first: claiming a box prunes its subtree, so the trailing
   // Named(State)* sees only top-level states, not those inside the graphs.
