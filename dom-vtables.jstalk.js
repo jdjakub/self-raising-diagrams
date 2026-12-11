@@ -684,15 +684,15 @@ vtables.byTag['g'] = {
   // What this connector joins, as the notation in force where it is drawn
   // sees it (PRINCIPLES Decision 11): one thing per end, or null, in the order
   // of `endpoints` (so a directed connector gives its origin's first). The
-  // notation is the innermost titled region's, else the page title's; if that
-  // one doesn't answer connectionsOf:, or nothing has been parsed yet, the
-  // background context answers from geometry alone.
+  // notation asked is the nearest one around the connector whose result
+  // answers connectionsOf: (titled regions, innermost first, then the page
+  // title's; CLEANUP.md fire 25); if none does, or nothing has been parsed yet,
+  // the background context answers from geometry alone.
   //   send($0, 'connections')
   ['connections']: (self) => {
     if (!self.matches('.connector-wrapper')) throw 'Not a connector';
-    const context = typeof notationResultFor === 'function' ? notationResultFor(self) : null;
-    const answers = context && hasRule(context, 'connectionsOf:');
-    return ⟦(answers ? context : backgroundContext) connectionsOf: self⟧;
+    const context = typeof resultAnswering === 'function' ? resultAnswering(self, 'connectionsOf:') : null;
+    return ⟦(context ?? backgroundContext) connectionsOf: self⟧;
   },
   ['isIncidentOn:']: (self, other) => {
     if (!self.matches('.connector-wrapper')) throw 'Not a connector';

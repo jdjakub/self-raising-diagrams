@@ -1495,7 +1495,7 @@ vtables.MetaNotationResults = {
 // the meta-notation parsed) in regionScopes, as { regions, lookups }, regions in
 // reading order, lookups the ≈X lookups made there. state is unparsed, parsing, parsed or
 // failed. So a parse can find the regions around what it is reading by drawing
-// containment, as notationResultFor does (CLEANUP fire 21). Caches of the parse
+// containment (regionsAround; CLEANUP fires 21 and 25). Caches of the parse
 // (PRINCIPLES Decision 6), never the document; the latest parse of a scope wins.
 regionRecords = new WeakMap();
 regionScopes = new WeakMap();
@@ -1529,12 +1529,10 @@ namedDictionary = (things) => {
 // a loop whose naming region fails, it fails with this error too, and is
 // reported, so the error shows up where the names should come from.)
 regionNaming = (el, rule) => {
-  let asker = null;
-  for (let a = el; a && !asker; a = a.parentElement)
-    if (regionRecords.has(a)) asker = regionRecords.get(a);
-  for (let a = el; a; a = a.parentElement) {
-    const scope = regionScopes.get(a);
-    if (!scope) continue;
+  const levels = regionsAround(el);
+  const asker = levels.find(l => l.region !== null)?.region ?? null;
+  for (const { scope } of levels) {
+    if (scope === null) continue;
     const skipped = [];
     let found = null;
     for (const r of scope.regions) {
@@ -1554,17 +1552,36 @@ regionNaming = (el, rule) => {
     + '), and no region around it names any');
 };
 
-// The result of the notation in force where `el` is drawn (PRINCIPLES
-// Decision 11): the innermost titled region around it (null if that region
-// hasn't parsed or failed to), else the whole diagram's (`semantics`, null
-// before the parse). A stopgap for region-contextual dispatch (CLEANUP.md fire 25).
-notationResultFor = (el) => {
-  for (let a = el.parentElement; a; a = a.parentElement)
-    if (regionRecords.has(a)) {
-      const r = regionRecords.get(a);
-      return r.state === 'parsed' ? r.result : null;
-    }
-  return window.semantics || null;
+// The regions around `el`, by drawing containment (CLEANUP.md fire 25): one
+// level per ancestor of `el` (itself included) that has any, nearest first, as
+// { region, scope }. region is the titled region `el` is drawn inside at that
+// level (whose interior the ancestor is), or null; scope is the regions
+// DefaultMetaNotation found there, { regions, lookups } (see regionScopes), or
+// null. Each region-contextual lookup walks these levels outward and takes what
+// it needs: questions about meaning ask the regions (resultAnswering), ≈X the
+// scopes (regionNaming).
+regionsAround = (el) => {
+  const levels = [];
+  for (let a = el; a; a = a.parentElement) {
+    const region = regionRecords.get(a) ?? null;
+    const scope = regionScopes.get(a) ?? null;
+    if (region !== null || scope !== null) levels.push({ region, scope });
+  }
+  return levels;
+};
+
+// The result of the notation in force where `el` is drawn that answers
+// `selector` (PRINCIPLES Decision 11; CLEANUP.md fire 25): each titled region
+// around `el`, nearest first, asked through its result's whole vtable chain,
+// then the whole diagram's result (`semantics`). A region that hasn't parsed,
+// or failed to, is passed by. null if none answers (before the parse, none
+// does), and the caller falls back to the background context.
+//   resultAnswering($0, 'connectionsOf:')
+resultAnswering = (el, selector) => {
+  const answers = (result) => result !== undefined && result !== null && hasRule(result, selector);
+  for (const { region } of regionsAround(el))
+    if (region !== null && region.state === 'parsed' && answers(region.result)) return region.result;
+  return answers(window.semantics) ? window.semantics : null;
 };
 
 // `"TITLE (:Name)" at x,y`, for error messages.
